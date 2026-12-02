@@ -149,7 +149,9 @@ public class Serializer : ISerializer
             Containments = serializedSingleContainments.Concat(serializedMultipleContainments).ToArray(),
             References = serializedSingleReferences.Concat(serializedMultipleReferences).ToArray(),
             Annotations = annotationIds,
-            Parent = node.GetParent()?.GetId()
+            Parent = node.GetParent()?.GetId(),
+            BaseReference = node.GetBaseReference(),
+            DerivedPartition = node.GetDerivedPartition()
         };
     }
 

@@ -19,6 +19,7 @@ namespace LionWeb.Core;
 
 using M2;
 using M3;
+using Serialization;
 
 /// An interface that LionWeb AST nodes implement to provide <em>write</em> access.
 /// <seealso cref="LionWeb.Core.M1.Raw.IWritableNodeRawExtensions"/>
@@ -40,6 +41,9 @@ public interface IWritableNode : IReadableNode
     protected internal bool DetachChild(IWritableNode child, bool notify)  =>
         DetachChild(child);
 
+    protected internal void SetBaseReference(NodeId? baseReference);
+    protected internal void SetDerivedPartition(SerializedDerivedPartition? derivedPartition);
+    
     /// Removes <c>this</c> node from its <see cref="IReadableNode.GetParent">parents'</see> containments.
     /// After completion, <c>this</c> node does not have a parent, and the former parent does not contain <c>this</c> node anymore.
     public void DetachFromParent();

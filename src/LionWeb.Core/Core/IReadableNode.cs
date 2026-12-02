@@ -18,12 +18,16 @@
 namespace LionWeb.Core;
 
 using M3;
+using Serialization;
 using System.Diagnostics.CodeAnalysis;
 
 /// An interface that LionWeb AST nodes implement to provide <em>read</em> access.
 /// <seealso cref="LionWeb.Core.M1.Raw.IReadableNodeRawExtensions"/>
 public interface IReadableNode
 {
+    protected internal NodeId? GetBaseReference();
+    protected internal SerializedDerivedPartition? GetDerivedPartition();
+    
     /// The <em>unique within the repository</em> ID of the node.
     /// A node id has no "meaning". 
     /// An id must be a valid <i>identifier</i>, i.e. a non-empty string of arbitrary length

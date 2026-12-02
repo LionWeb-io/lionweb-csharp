@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core.Test.Utilities.Hasher;
 
+using Core.Serialization;
 using Languages.Generated.V2024_1.Shapes.M2;
 using M3;
 using System.Diagnostics.CodeAnalysis;
@@ -128,4 +129,12 @@ class SpoofNode(string id) : IShape
     bool IWritableNode.InsertReferencesRaw(Reference reference, Index index, ReferenceTarget target) => false;
 
     bool IWritableNode.RemoveReferencesRaw(Reference reference, ReferenceTarget target) => false;
+    
+    public string? GetBaseReference() => null;
+
+    public SerializedDerivedPartition? GetDerivedPartition() => null;
+
+    public void SetBaseReference(string? baseReference) { }
+
+    public void SetDerivedPartition(SerializedDerivedPartition? derivedPartition) { }
 }

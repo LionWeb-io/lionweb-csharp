@@ -19,6 +19,7 @@
 namespace LionWeb.Core.Serialization;
 
 using System.Text;
+using System.Text.Json.Serialization;
 
 /// <summary>
 /// This type, together with all the types in this file, represent data structures
@@ -87,6 +88,18 @@ public record SerializedLanguageReference
     public required string Version { get; set; }
 }
 
+public record SerializedDerivedPartition
+{
+    public string BasePartition { get; init; }
+    public SerializedDerivationSpecifier Specifier { get; init; }
+}
+
+public record SerializedDerivationSpecifier
+{
+    public string Kind { get; init; }
+    public string? Flavor { get; init; }
+}
+
 public record SerializedNode
 {
     public required string Id { get; init; }
@@ -100,6 +113,12 @@ public record SerializedNode
     
     public string[] Annotations { get; init; } = [];
     public string? Parent { get; init; }
+    
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? BaseReference { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SerializedDerivedPartition? DerivedPartition { get; init; }
 
     /// <inheritdoc />
     public virtual bool Equals(SerializedNode? other)

@@ -31,6 +31,9 @@ public partial class Deserializer
             INode? node = _deserializerMetaInfo.Instantiate(id, serializedNode.Classifier);
             if (node == null)
                 return null;
+            
+            node.SetBaseReference(serializedNode.BaseReference);
+            node.SetDerivedPartition(serializedNode.DerivedPartition);
 
             DeserializeProperties(serializedNode, node);
             return node;

@@ -19,6 +19,7 @@ namespace LionWeb.Core;
 
 using M2;
 using M3;
+using Serialization;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -49,6 +50,12 @@ public abstract class ReadableNodeBase<T> : IReadableNode<T> where T : IReadable
         _id = id;
         _parent = parent;
     }
+
+    protected NodeId? _baseReference;
+    public NodeId? GetBaseReference() => _baseReference;
+
+    protected SerializedDerivedPartition? _derivedPartition;
+    public SerializedDerivedPartition? GetDerivedPartition() => _derivedPartition;
 
     private readonly NodeId _id;
 
