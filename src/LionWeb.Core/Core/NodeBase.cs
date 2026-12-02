@@ -37,9 +37,9 @@ public abstract partial class NodeBase : ReadableNodeBase<INode>, INode
     /// <exception cref="InvalidIdException">If <paramref name="id"/> is not a <see cref="IReadableNode.GetId">valid identifier</see>.</exception>
     protected NodeBase(NodeId id) : base(id, null) { }
 
-    public void SetBaseReference(NodeId? baseReference) => _baseReference = baseReference;
+    void IWritableNode.SetBaseReference(NodeId? baseReference) => _baseReference = baseReference;
 
-    public void SetDerivedPartition(SerializedDerivedPartition? derivedPartition) => _derivedPartition = derivedPartition;
+    void IWritableNode.SetDerivedPartition(SerializedDerivedPartition? derivedPartition) => _derivedPartition = derivedPartition;
 
     /// <inheritdoc />
     public void DetachFromParent()

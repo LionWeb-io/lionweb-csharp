@@ -52,10 +52,10 @@ public abstract class ReadableNodeBase<T> : IReadableNode<T> where T : IReadable
     }
 
     protected NodeId? _baseReference;
-    public NodeId? GetBaseReference() => _baseReference;
+    NodeId? IReadableNode.GetBaseReference() => _baseReference;
 
     protected SerializedDerivedPartition? _derivedPartition;
-    public SerializedDerivedPartition? GetDerivedPartition() => _derivedPartition;
+    SerializedDerivedPartition? IReadableNode.GetDerivedPartition() => _derivedPartition;
 
     private readonly NodeId _id;
 

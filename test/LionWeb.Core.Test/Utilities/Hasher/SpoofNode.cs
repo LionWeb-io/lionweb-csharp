@@ -129,12 +129,12 @@ class SpoofNode(string id) : IShape
     bool IWritableNode.InsertReferencesRaw(Reference reference, Index index, ReferenceTarget target) => false;
 
     bool IWritableNode.RemoveReferencesRaw(Reference reference, ReferenceTarget target) => false;
-    
-    public string? GetBaseReference() => null;
 
-    public SerializedDerivedPartition? GetDerivedPartition() => null;
+    string? IReadableNode.GetBaseReference() => null;
 
-    public void SetBaseReference(string? baseReference) { }
+    SerializedDerivedPartition? IReadableNode.GetDerivedPartition() => null;
 
-    public void SetDerivedPartition(SerializedDerivedPartition? derivedPartition) { }
+    void IWritableNode.SetBaseReference(string? baseReference) { }
+
+    void IWritableNode.SetDerivedPartition(SerializedDerivedPartition? derivedPartition) { }
 }
