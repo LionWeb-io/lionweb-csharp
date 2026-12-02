@@ -23,6 +23,7 @@ using M3;
 using Notification;
 using Notification.Partition;
 using Notification.Partition.Emitter;
+using Serialization;
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
 
@@ -35,6 +36,10 @@ public abstract partial class NodeBase : ReadableNodeBase<INode>, INode
     /// <param name="id"><c>this</c> node's <see cref="IReadableNode.GetId">id</see>.</param>
     /// <exception cref="InvalidIdException">If <paramref name="id"/> is not a <see cref="IReadableNode.GetId">valid identifier</see>.</exception>
     protected NodeBase(NodeId id) : base(id, null) { }
+
+    void IWritableNode.SetBaseReference(NodeId? baseReference) => _baseReference = baseReference;
+
+    void IWritableNode.SetDerivedPartition(SerializedDerivedPartition? derivedPartition) => _derivedPartition = derivedPartition;
 
     /// <inheritdoc />
     public void DetachFromParent()
