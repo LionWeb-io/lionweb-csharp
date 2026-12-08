@@ -19,6 +19,7 @@ namespace LionWeb.Core.M2;
 
 using M1;
 using M3;
+using Serialization;
 
 /// <inheritdoc cref="DeserializerIgnoringHandler" />
 public class LanguageDeserializerIgnoringHandler : DeserializerIgnoringHandler, ILanguageDeserializerHandler
@@ -32,6 +33,13 @@ public class LanguageDeserializerIgnoringHandler : DeserializerIgnoringHandler, 
         LogMessage($"Cannot attach annotation {annotation} to its parent with id={parent?.GetId()}.");
 
     /// <inheritdoc />
-    public void CircularStructuredDataType(StructuredDataType structuredDataType, ISet<StructuredDataType> owners) => 
-    LogMessage($"StructuredDataType {structuredDataType.Name} not supported: contains itself via {owners}");
+    public void CircularStructuredDataType(StructuredDataType structuredDataType, ISet<StructuredDataType> owners) =>
+        LogMessage($"StructuredDataType {structuredDataType.Name} not supported: contains itself via {owners}");
+
+    /// <inheritdoc />
+    public NodeId? DuplicateNodeId(NodeId nodeId, SerializedNode existingNode, SerializedNode node)
+    {
+        LogMessage($"Duplicate node with id={existingNode.Id}");
+        return null;
+    }
 }

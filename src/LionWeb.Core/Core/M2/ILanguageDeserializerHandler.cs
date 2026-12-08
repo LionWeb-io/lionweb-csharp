@@ -19,6 +19,7 @@ namespace LionWeb.Core.M2;
 
 using M1;
 using M3;
+using Serialization;
 
 /// <summary>
 /// Callbacks to customize a <see cref="ILanguageDeserializer"/>'s behaviour in non-regular situations.
@@ -49,4 +50,7 @@ public interface ILanguageDeserializerHandler : IDeserializerHandler
     /// <param name="structuredDataType">Offending Structured DataType.</param>
     /// <param name="owners">All StructuredDataTypes that form a containment cycle.</param>
     void CircularStructuredDataType(StructuredDataType structuredDataType, ISet<StructuredDataType> owners);
+    
+    /// <inheritdoc cref="IDeserializerHandler.DuplicateNodeId(NodeId,LionWeb.Core.IReadableNode,LionWeb.Core.IReadableNode)"/>
+    NodeId? DuplicateNodeId(NodeId nodeId, SerializedNode existingNode, SerializedNode node);
 }

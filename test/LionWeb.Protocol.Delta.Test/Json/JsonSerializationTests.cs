@@ -17,8 +17,11 @@
 
 namespace LionWeb.Protocol.Delta.Test.Json;
 
+using Core.M1;
 using Core.Notification;
+using Core.Notification.Forest;
 using Core.Notification.Partition;
+using Core.Serialization;
 using Core.Test.Languages.Generated.V2024_1.TestLanguage;
 using Core.Utilities;
 using Delta.Client;
@@ -132,5 +135,29 @@ public class JsonSerializationTests : JsonTestsBase
         Assert.AreEqual(
             """{"messageKind":"PropertyAdded","node":"nodeId","property":{"language":"TestLanguage","version":"0","key":"DataTypeTestConcept-booleanValue_0_1"},"newValue":"true","sequenceNumber":1,"originCommands":[{"participationId":"myParticipation","commandId":"myCommand"}],"additionalInfos":[]}""",
             serializedEvent);
+    }
+
+    [TestMethod]
+    public void SerializeDuplicateNodeId()
+    {
+        var notification = new PartitionAddedNotification(new TestPartition("duplicate") {Links = [new LinkTestConcept("duplicate")]},  new ParticipationNotificationId("myParticipation", "myCommand"));
+        var lionWebVersion = TestLanguageLanguage.Instance.LionWebVersion;
+        var mapper = new NotificationToDeltaCommandMapper(new CommandIdProvider(), lionWebVersion);
+        var exception = Assert.ThrowsExactly<SerializerException>(() => mapper.Map(notification));
+        Assert.AreEqual("nodes have same id 'duplicate': LionWeb.Core.Test.Languages.Generated.V2024_1.TestLanguage.LinkTestConcept", exception.Message);
+    }
+    
+    [TestMethod]
+    public void DeserializeDuplicateNodeId()
+    {
+        var lionWebVersion = TestLanguageLanguage.Instance.LionWebVersion;
+        var deserializerBuilder = new DeserializerBuilder().WithLionWebVersion(lionWebVersion).WithLanguage(TestLanguageLanguage.Instance);
+        var mapper = new DeltaCommandToNotificationMapper(new SharedNodeMap(), SharedKeyedMapBuilder.BuildSharedKeyMap([TestLanguageLanguage.Instance]), deserializerBuilder);
+        var cmd = new AddPartition(new DeltaSerializationChunk([
+            new SerializedNode { Id = "duplicate", Classifier = TestLanguageLanguage.Instance.TestPartition.ToMetaPointer() },
+            new SerializedNode { Id = "duplicate", Classifier = TestLanguageLanguage.Instance.TestPartition.ToMetaPointer() }
+        ]), "cmdId", []);
+        var exception = Assert.ThrowsExactly<DeserializerException>(() => mapper.Map(cmd));
+        Assert.AreEqual("Duplicate node with id=duplicate", exception.Message);
     }
 }

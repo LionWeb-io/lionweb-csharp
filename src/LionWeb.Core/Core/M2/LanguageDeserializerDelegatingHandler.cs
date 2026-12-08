@@ -19,6 +19,7 @@ namespace LionWeb.Core.M2;
 
 using M1;
 using M3;
+using Serialization;
 
 /// Delegates all calls to <paramref name="delegateHandler"/>.
 public class LanguageDeserializerDelegatingHandler(ILanguageDeserializerHandler delegateHandler)
@@ -35,4 +36,8 @@ public class LanguageDeserializerDelegatingHandler(ILanguageDeserializerHandler 
     /// <inheritdoc />
     public virtual void CircularStructuredDataType(StructuredDataType structuredDataType, ISet<StructuredDataType> owners) =>
         delegateHandler.CircularStructuredDataType(structuredDataType, owners);
+
+    /// <inheritdoc />
+    public NodeId? DuplicateNodeId(NodeId nodeId, SerializedNode existingNode, SerializedNode node) => 
+    delegateHandler.DuplicateNodeId(nodeId, existingNode, node);
 }
