@@ -412,6 +412,14 @@ public class Comparer(IList<IReadableNode?> _left, IList<IReadableNode?> _right)
                 }
 
                 return result;
+            
+            case ({ } leftVar, { } rightVar) when leftVar.GetType() == rightVar.GetType():
+                if (!leftVar.Equals(rightVar))
+                {
+                    result.Add(new PropertyValueDifference(left, leftVar, leftProp, right, rightVar));
+                }
+
+                return result;
 
 
             default:

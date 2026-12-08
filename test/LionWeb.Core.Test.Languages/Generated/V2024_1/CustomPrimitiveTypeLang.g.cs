@@ -28,9 +28,10 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 		_customNestedType = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-CustomNestedType", this) { Key = "key-CustomNestedType", Name = "CustomNestedType" });
 		_customReferenceType = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-CustomReferenceType", this) { Key = "key-CustomReferenceType", Name = "CustomReferenceType" });
 		_customType = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-CustomType", this) { Key = "key-CustomType", Name = "CustomType" });
+		_decimal = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-Decimal", this) { Key = "key-Decimal", Name = "Decimal" });
 		_int = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-Int", this) { Key = "key-Int", Name = "Int" });
 		_integer = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-Integer", this) { Key = "key-Integer", Name = "Integer" });
-		_primitiveConcept = new(() => new ConceptBase<CustomPrimitiveTypeLangLanguage>("id-PrimitiveConcept", this) { Key = "key-PrimitiveConcept", Name = "PrimitiveConcept", Abstract = false, Partition = false, FeaturesLazy = new(() => [PrimitiveConcept_booleanOptional, PrimitiveConcept_booleanRequired, PrimitiveConcept_customEnumTypeOptional, PrimitiveConcept_customEnumTypeRequired, PrimitiveConcept_customEqualityTypeOptional, PrimitiveConcept_customEqualityTypeRequired, PrimitiveConcept_customNestedTypeOptional, PrimitiveConcept_customNestedTypeRequired, PrimitiveConcept_customReferenceTypeOptional, PrimitiveConcept_customReferenceTypeRequired, PrimitiveConcept_customTypeOptional, PrimitiveConcept_customTypeRequired, PrimitiveConcept_integerOptional, PrimitiveConcept_integerRequired, PrimitiveConcept_intOptional, PrimitiveConcept_intRequired, PrimitiveConcept_stringOptional, PrimitiveConcept_stringRequired]) });
+		_primitiveConcept = new(() => new ConceptBase<CustomPrimitiveTypeLangLanguage>("id-PrimitiveConcept", this) { Key = "key-PrimitiveConcept", Name = "PrimitiveConcept", Abstract = false, Partition = false, FeaturesLazy = new(() => [PrimitiveConcept_booleanOptional, PrimitiveConcept_booleanRequired, PrimitiveConcept_customEnumTypeOptional, PrimitiveConcept_customEnumTypeRequired, PrimitiveConcept_customEqualityTypeOptional, PrimitiveConcept_customEqualityTypeRequired, PrimitiveConcept_customNestedTypeOptional, PrimitiveConcept_customNestedTypeRequired, PrimitiveConcept_customReferenceTypeOptional, PrimitiveConcept_customReferenceTypeRequired, PrimitiveConcept_customTypeOptional, PrimitiveConcept_customTypeRequired, PrimitiveConcept_decimalOptional, PrimitiveConcept_decimalRequired, PrimitiveConcept_integerOptional, PrimitiveConcept_integerRequired, PrimitiveConcept_intOptional, PrimitiveConcept_intRequired, PrimitiveConcept_stringOptional, PrimitiveConcept_stringRequired]) });
 		_primitiveConcept_booleanOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-booleanOptional", PrimitiveConcept, this) { Key = "key-booleanOptional", Name = "booleanOptional", Optional = true, Type = Boolean });
 		_primitiveConcept_booleanRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-booleanRequired", PrimitiveConcept, this) { Key = "key-booleanRequired", Name = "booleanRequired", Optional = false, Type = Boolean });
 		_primitiveConcept_customEnumTypeOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-customEnumTypeOptional", PrimitiveConcept, this) { Key = "key-customEnumTypeOptional", Name = "customEnumTypeOptional", Optional = true, Type = CustomEnumType });
@@ -43,6 +44,8 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 		_primitiveConcept_customReferenceTypeRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-customReferenceTypeRequired", PrimitiveConcept, this) { Key = "key-customReferenceTypeRequired", Name = "customReferenceTypeRequired", Optional = false, Type = CustomReferenceType });
 		_primitiveConcept_customTypeOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-customTypeOptional", PrimitiveConcept, this) { Key = "key-customTypeOptional", Name = "customTypeOptional", Optional = true, Type = CustomType });
 		_primitiveConcept_customTypeRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-customTypeRequired", PrimitiveConcept, this) { Key = "key-customTypeRequired", Name = "customTypeRequired", Optional = false, Type = CustomType });
+		_primitiveConcept_decimalOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-decimalOptional", PrimitiveConcept, this) { Key = "key-decimalOptional", Name = "decimalOptional", Optional = true, Type = Decimal });
+		_primitiveConcept_decimalRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-decimalRequired", PrimitiveConcept, this) { Key = "key-decimalRequired", Name = "decimalRequired", Optional = false, Type = Decimal });
 		_primitiveConcept_integerOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-integerOptional", PrimitiveConcept, this) { Key = "key-integerOptional", Name = "integerOptional", Optional = true, Type = Integer });
 		_primitiveConcept_integerRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-integerRequired", PrimitiveConcept, this) { Key = "key-integerRequired", Name = "integerRequired", Optional = false, Type = Integer });
 		_primitiveConcept_intOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-intOptional", PrimitiveConcept, this) { Key = "key-intOptional", Name = "intOptional", Optional = true, Type = Int });
@@ -58,7 +61,7 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 	}
 
 	/// <inheritdoc/>
-        public override IReadOnlyList<LanguageEntity> Entities => [Bool, Boolean, CustomEnumType, CustomEqualityType, CustomNestedType, CustomReferenceType, CustomType, Int, Integer, PrimitiveConcept, Sdt, String];
+        public override IReadOnlyList<LanguageEntity> Entities => [Bool, Boolean, CustomEnumType, CustomEqualityType, CustomNestedType, CustomReferenceType, CustomType, Decimal, Int, Integer, PrimitiveConcept, Sdt, String];
 	/// <inheritdoc/>
         public override IReadOnlyList<Language> DependsOn => [];
 
@@ -94,6 +97,9 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 
 	private readonly Lazy<PrimitiveType> _customType;
 	public PrimitiveType CustomType => _customType.Value;
+
+	private readonly Lazy<PrimitiveType> _decimal;
+	public PrimitiveType Decimal => _decimal.Value;
 
 	private readonly Lazy<PrimitiveType> _int;
 	public PrimitiveType Int => _int.Value;
@@ -139,6 +145,12 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 
 	private readonly Lazy<Property> _primitiveConcept_customTypeRequired;
 	public Property PrimitiveConcept_customTypeRequired => _primitiveConcept_customTypeRequired.Value;
+
+	private readonly Lazy<Property> _primitiveConcept_decimalOptional;
+	public Property PrimitiveConcept_decimalOptional => _primitiveConcept_decimalOptional.Value;
+
+	private readonly Lazy<Property> _primitiveConcept_decimalRequired;
+	public Property PrimitiveConcept_decimalRequired => _primitiveConcept_decimalRequired.Value;
 
 	private readonly Lazy<Property> _primitiveConcept_integerOptional;
 	public Property PrimitiveConcept_integerOptional => _primitiveConcept_integerOptional.Value;
@@ -562,6 +574,63 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 		return this;
 	}
 
+	private decimal? _decimalOptional = null;
+	/// <remarks>Optional Property</remarks>
+        [LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-decimalOptional")]
+	[LionCoreFeature(Kind = LionCoreFeatureKind.Property, Optional = true, Multiple = false)]
+	public decimal? DecimalOptional { get => _decimalOptional; set => SetDecimalOptional(value); }
+
+	/// <remarks>Optional Property</remarks>
+        public bool TryGetDecimalOptional([NotNullWhenAttribute(true)] out decimal? decimalOptional)
+	{
+		decimalOptional = _decimalOptional;
+		return decimalOptional != null;
+	}
+
+	private bool SetDecimalOptionalRaw(decimal? value)
+	{
+		if (value == _decimalOptional)
+			return false;
+		_decimalOptional = value;
+		return true;
+	}
+
+	/// <remarks>Optional Property</remarks>
+        public PrimitiveConcept SetDecimalOptional(decimal? value)
+	{
+		SetOptionalValueTypeProperty<decimal>(value, CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalOptional, _decimalOptional, SetDecimalOptionalRaw);
+		return this;
+	}
+
+	private decimal? _decimalRequired = null;
+	private bool SetDecimalRequiredRaw(decimal? value)
+	{
+		if (value == _decimalRequired)
+			return false;
+		_decimalRequired = value;
+		return true;
+	}
+
+	/// <remarks>Required Property</remarks>
+    	/// <exception cref = "UnsetFeatureException">If DecimalRequired has not been set</exception>
+        [LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-decimalRequired")]
+	[LionCoreFeature(Kind = LionCoreFeatureKind.Property, Optional = false, Multiple = false)]
+	public decimal DecimalRequired { get => _decimalRequired ?? throw new UnsetFeatureException(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalRequired); set => SetDecimalRequired(value); }
+
+	/// <remarks>Required Property</remarks>
+        public bool TryGetDecimalRequired([NotNullWhenAttribute(true)] out decimal? decimalRequired)
+	{
+		decimalRequired = _decimalRequired;
+		return decimalRequired != null;
+	}
+
+	/// <remarks>Required Property</remarks>
+        public PrimitiveConcept SetDecimalRequired(decimal value)
+	{
+		SetRequiredValueTypeProperty<decimal>(value, CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalRequired, _decimalRequired, SetDecimalRequiredRaw);
+		return this;
+	}
+
 	private int? _integerOptional = null;
 	/// <remarks>Optional Property</remarks>
         [LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-integerOptional")]
@@ -819,6 +888,18 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 			return true;
 		}
 
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalOptional.EqualsIdentity(feature))
+		{
+			result = DecimalOptional;
+			return true;
+		}
+
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalRequired.EqualsIdentity(feature))
+		{
+			result = DecimalRequired;
+			return true;
+		}
+
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_integerOptional.EqualsIdentity(feature))
 		{
 			result = IntegerOptional;
@@ -931,6 +1012,18 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_customTypeRequired.EqualsIdentity(feature))
 		{
 			result = _customTypeRequired;
+			return true;
+		}
+
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalOptional.EqualsIdentity(feature))
+		{
+			result = _decimalOptional;
+			return true;
+		}
+
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalRequired.EqualsIdentity(feature))
+		{
+			result = _decimalRequired;
 			return true;
 		}
 
@@ -1110,6 +1203,28 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 			throw new InvalidValueException(feature, value);
 		}
 
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalOptional.EqualsIdentity(feature))
+		{
+			if (value is null or decimal)
+			{
+				SetDecimalOptional((decimal?)value);
+				return true;
+			}
+
+			throw new InvalidValueException(feature, value);
+		}
+
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalRequired.EqualsIdentity(feature))
+		{
+			if (value is decimal v)
+			{
+				SetDecimalRequired(v);
+				return true;
+			}
+
+			throw new InvalidValueException(feature, value);
+		}
+
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_integerOptional.EqualsIdentity(feature))
 		{
 			if (value is null or int)
@@ -1207,6 +1322,10 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 			return SetCustomTypeOptionalRaw((global::LionWeb.Build.Languages.CustomType?)value);
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_customTypeRequired.EqualsIdentity(feature) && value is null or global::LionWeb.Build.Languages.CustomType)
 			return SetCustomTypeRequiredRaw((global::LionWeb.Build.Languages.CustomType?)value);
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalOptional.EqualsIdentity(feature) && value is null or decimal)
+			return SetDecimalOptionalRaw((decimal?)value);
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalRequired.EqualsIdentity(feature) && value is null or decimal)
+			return SetDecimalRequiredRaw((decimal?)value);
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_integerOptional.EqualsIdentity(feature) && value is null or int)
 			return SetIntegerOptionalRaw((int?)value);
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_integerRequired.EqualsIdentity(feature) && value is null or int)
@@ -1250,6 +1369,10 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_customTypeOptional);
 		if (TryGetCustomTypeRequired(out _))
 			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_customTypeRequired);
+		if (TryGetDecimalOptional(out _))
+			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalOptional);
+		if (TryGetDecimalRequired(out _))
+			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_decimalRequired);
 		if (TryGetIntegerOptional(out _))
 			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_integerOptional);
 		if (TryGetIntegerRequired(out _))
