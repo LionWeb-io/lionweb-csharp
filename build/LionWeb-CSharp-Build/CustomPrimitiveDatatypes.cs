@@ -42,7 +42,7 @@ namespace LionWeb.Build.Languages
 
     public sealed class CustomReferenceType
     {
-        private string Value { get; init; }
+        public string Value { private get; init; }
     }
 
     public ref struct CustomRefStruct(string x, int y);

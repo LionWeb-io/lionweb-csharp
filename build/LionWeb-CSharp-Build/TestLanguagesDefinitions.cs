@@ -808,6 +808,7 @@ public class TestLanguagesDefinitions
         CustomType(typeof(int), "Integer");
         CustomType(typeof(int), "Int");
         CustomType(typeof(bool), "Boolean");
+        CustomType(typeof(decimal), "Decimal");
         
         var sdt = lang.StructuredDataType("Sdt");
         
