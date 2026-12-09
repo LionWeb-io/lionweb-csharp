@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core.M2;
 
+using M1;
 using M3;
 using Serialization;
 
@@ -32,6 +33,13 @@ public partial class LanguageDeserializer
         ProcessInternal(acceptedSerializedNode, id => CreateNodeWithProperties(acceptedSerializedNode, id));
     }
 
+    /// <summary>
+    /// Registers <paramref name="serializedNode"/> to <see cref="_serializedNodesById"/>,
+    /// and allows <see cref="ILanguageDeserializerHandler.DuplicateNodeId(NodeId,LionWeb.Core.Serialization.SerializedNode,LionWeb.Core.Serialization.SerializedNode)"/>
+    /// to fix duplicate node ids (repeatedly, if needed). 
+    /// </summary>
+    /// <returns><see langword="null"/> if <paramref name="serializedNode"/> should be skipped; the node to serialize (with potentially adjusted id) otherwise.</returns>
+    /// <seealso cref="DeserializerBase{T,H}.ProcessInternal"/>
     private SerializedNode? RegisterSerializedNode(SerializedNode serializedNode)
     {
         var id = serializedNode.Id;
