@@ -37,4 +37,8 @@ public class LanguageDeserializerExceptionHandler : DeserializerExceptionHandler
     /// <inheritdoc />
     public void CircularStructuredDataType(StructuredDataType structuredDataType, ISet<StructuredDataType> owners) =>
         throw new UnsupportedStructuredDataTypeException(structuredDataType, $"contains itself via {owners}");
+
+    /// <inheritdoc />
+    public NodeId? DuplicateNodeId(NodeId nodeId, SerializedNode existingNode, SerializedNode node) =>
+        throw new DeserializerException($"Duplicate node with id={existingNode.Id}");
 }

@@ -97,6 +97,8 @@ public abstract class DeserializerBase<T, H> : IDeserializer<T>
 
     /// Takes care of <see cref="IDeserializerHandler.SkipDeserializingDependentNode(NodeId)"/>
     /// and <see cref="IDeserializerHandler.DuplicateNodeId(NodeId, IReadableNode, IReadableNode)"/>.
+    /// <returns><see langword="null"/> if <paramref name="serializedNode"/> should be skipped; the (potentially adjusted id) otherwise.</returns>
+    /// <seealso cref="LanguageDeserializer.RegisterSerializedNode"/>
     protected NodeId? ProcessInternal(SerializedNode serializedNode, Func<NodeId, T?> instantiator)
     {
         var id = serializedNode.Id;
