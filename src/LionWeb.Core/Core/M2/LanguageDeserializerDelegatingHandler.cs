@@ -38,6 +38,6 @@ public class LanguageDeserializerDelegatingHandler(ILanguageDeserializerHandler 
         delegateHandler.CircularStructuredDataType(structuredDataType, owners);
 
     /// <inheritdoc />
-    public NodeId? DuplicateNodeId(NodeId nodeId, SerializedNode existingNode, SerializedNode node) => 
-    delegateHandler.DuplicateNodeId(nodeId, existingNode, node);
+    public NodeId? DuplicateNodeId(NodeId nodeId, SerializedNode existingNode, SerializedNode node) =>
+        delegateHandler.DuplicateNodeId(nodeId, existingNode, node);
 }
