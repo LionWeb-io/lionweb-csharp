@@ -32,25 +32,28 @@ using Message.Command;
 public class ExternalRepositoryTests : ExternalDeltaTestsBase
 {
     private const string _repositoryId = "repo";
-    private const string _repositoryRole = "repository";
+    [TestMethod]
+    [DynamicData(nameof(ListScenarios), "2023.1", ScenarioRole.Repository)]
+    public Task V2023_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2023_1), ScenarioRole.Repository, scenario), LionWebVersions.v2023_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2023.1", _repositoryRole)]
-    public Task V2023_1(string scenario) => Run(LionWebVersions.v2023_1, scenario);
+    [DynamicData(nameof(ListScenarios), "2024.1", ScenarioRole.Repository)]
+    public Task V2024_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2024_1), ScenarioRole.Repository, scenario), LionWebVersions.v2024_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2024.1", _repositoryRole)]
-    public Task V2024_1(string scenario) => Run(LionWebVersions.v2024_1, scenario);
+    [DynamicData(nameof(ListScenarios), "2026.1", ScenarioRole.Repository)]
+    public Task V2026_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2026_1), ScenarioRole.Repository, scenario), LionWebVersions.v2026_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2026.1", _repositoryRole)]
-    public Task V2026_1(string scenario) => Run(LionWebVersions.v2026_1, scenario);
+    [DynamicData(nameof(ListVersionAgnosticScenarios), ScenarioRole.Repository)]
+    public Task All(string version, string scenario) =>
+        Run(new Scenario(ResourceFolders.All, ScenarioRole.Repository, scenario), LionWebVersions.GetPureByVersionString(version));
 
-    private async Task Run(LionWebVersions lionWebVersion, string scenario)
+    private async Task Run(Scenario scenario, LionWebVersions lionWebVersion)
     {
-        var languages = LoadLanguages(lionWebVersion);
+        var languages = LoadLanguages(scenario.Folder, lionWebVersion);
 
-        var steps = ListSteps(lionWebVersion, _repositoryRole, scenario);
+        var steps = scenario.Steps();
 
         var repositoryForest = new Forest();
         var repositoryConnector = new DeltaRepositoryConnector(lionWebVersion);
@@ -77,7 +80,7 @@ public class ExternalRepositoryTests : ExternalDeltaTestsBase
 
         foreach (var step in steps.Skip(1))
         {
-            var cmd = DeserializeDelta<IDeltaCommand>(step.First(f => f.Name.Contains("command")));
+            var cmd = DeserializeDelta<IDeltaCommand>(step.First(f => f.Name.Contains("command")), lionWebVersion);
             await sendingClientConnector.SendToRepository(cmd);
 
             var nextForest = DeserializeModel(step.First(f => f.Name.Contains("model")), lionWebVersion, languages);

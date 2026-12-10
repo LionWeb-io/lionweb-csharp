@@ -31,25 +31,28 @@ using Message.Query;
 [TestClass]
 public class ExternalClientTests : ExternalDeltaTestsBase
 {
-    private const string _clientRole = "client";
+    [TestMethod]
+    [DynamicData(nameof(ListScenarios), "2023.1", ScenarioRole.Client)]
+    public Task V2023_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2023_1), ScenarioRole.Client, scenario), LionWebVersions.v2023_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2023.1", _clientRole)]
-    public Task V2023_1(string scenario) => Run(LionWebVersions.v2023_1, scenario);
+    [DynamicData(nameof(ListScenarios), "2024.1", ScenarioRole.Client)]
+    public Task V2024_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2024_1), ScenarioRole.Client, scenario), LionWebVersions.v2024_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2024.1", _clientRole)]
-    public Task V2024_1(string scenario) => Run(LionWebVersions.v2024_1, scenario);
+    [DynamicData(nameof(ListScenarios), "2026.1", ScenarioRole.Client)]
+    public Task V2026_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2026_1), ScenarioRole.Client, scenario), LionWebVersions.v2026_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2026.1", _clientRole)]
-    public Task V2026_1(string scenario) => Run(LionWebVersions.v2026_1, scenario);
+    [DynamicData(nameof(ListVersionAgnosticScenarios), ScenarioRole.Client)]
+    public Task All(string version, string scenario) =>
+        Run(new Scenario(ResourceFolders.All, ScenarioRole.Client, scenario), LionWebVersions.GetPureByVersionString(version));
 
-    private async Task Run(LionWebVersions lionWebVersion, string scenario)
+    private async Task Run(Scenario scenario, LionWebVersions lionWebVersion)
     {
-        var languages = LoadLanguages(lionWebVersion);
+        var languages = LoadLanguages(scenario.Folder, lionWebVersion);
 
-        var steps = ListSteps(lionWebVersion, _clientRole, scenario);
+        var steps = scenario.Steps();
 
         var forest = DeserializeModel(steps.First().Single(), lionWebVersion, languages);
 
@@ -59,7 +62,7 @@ public class ExternalClientTests : ExternalDeltaTestsBase
 
         foreach (var step in steps.Skip(1))
         {
-            var evt = DeserializeDelta<IDeltaEvent>(step.First(f => f.Name.Contains("event")));
+            var evt = DeserializeDelta<IDeltaEvent>(step.First(f => f.Name.Contains("event")), lionWebVersion);
             connector.SendToClient(evt).Wait(StepTimeout);
 
             var nextForest = DeserializeModel(step.First(f => f.Name.Contains("model")), lionWebVersion, languages);

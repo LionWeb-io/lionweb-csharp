@@ -24,6 +24,7 @@ using Core.M3;
 using Core.Serialization;
 using Core.Utilities;
 using Message;
+using System.Text.RegularExpressions;
 
 /// <summary>
 /// Shared infrastructure to run externally provided delta protocol scenarios.
@@ -40,9 +41,9 @@ public abstract class ExternalDeltaTestsBase
 {
     private const string _languages = "languages";
 
-    protected static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(2);
+    private const string _versionPlaceholder = "${lionWebVersion}";
 
-    private static readonly string _resourcesBase = Path.Combine(AppContext.BaseDirectory, "resources");
+    protected static readonly TimeSpan StepTimeout = TimeSpan.FromSeconds(2);
 
     /// <summary>
     /// Gets or sets the test context which provides
@@ -54,36 +55,32 @@ public abstract class ExternalDeltaTestsBase
 
     /// Lists all scenarios available for <paramref name="role"/> in LionWeb version <paramref name="versionString"/>.
     /// Takes the version as string so it can be passed as constant <see cref="DynamicDataAttribute"/> argument.
-    public static IEnumerable<object[]> ListScenarios(string versionString, string role)
+    public static IEnumerable<object[]> ListScenarios(string versionString, ScenarioRole role)
     {
         var lionWebVersion = LionWebVersions.GetPureByVersionString(versionString);
-        var roleDir = new DirectoryInfo(Path.Combine(_resourcesBase, lionWebVersion.VersionString, role));
-        if (!roleDir.Exists)
-            return [];
-
-        return roleDir.EnumerateDirectories()
-            .OrderBy(d => d.Name, StringComparer.Ordinal)
-            .Select(scenarioDir => (object[])[scenarioDir.Name])
+        return Scenario.List(ResourceFolders.Of(lionWebVersion), role)
+            .Select(scenario => (object[])[scenario.Name])
             .ToList();
     }
 
-    /// Lists all files of one scenario, grouped by step number.
-    protected static List<IGrouping<string, FileInfo>> ListSteps(LionWebVersions lionWebVersion, string role, string scenario) =>
-        new DirectoryInfo(Path.Combine(_resourcesBase, lionWebVersion.VersionString, role, scenario))
-            .EnumerateFiles("*.json")
-            .GroupBy(f => f.Name[..2])
-            .OrderBy(g => g.Key, StringComparer.Ordinal)
+    /// Lists all (LionWeb version, scenario) pairs for the version-agnostic scenarios of <paramref name="role"/>.
+    public static IEnumerable<object[]> ListVersionAgnosticScenarios(ScenarioRole role)
+    {
+        var scenarios = Scenario.List(ResourceFolders.All, role);
+        return LionWebVersions.AllPureVersions
+            .SelectMany(v => scenarios.Select(s => (object[])[v.VersionString, s.Name]))
             .ToList();
+    }
 
     #endregion
 
     #region Languages
 
-    /// Loads all languages of <paramref name="lionWebVersion"/>.
-    protected static List<Language> LoadLanguages(LionWebVersions lionWebVersion)
+    /// Loads all languages from <paramref name="folder"/>, expanded for <paramref name="lionWebVersion"/>.
+    protected static List<Language> LoadLanguages(DirectoryInfo folder, LionWebVersions lionWebVersion)
     {
         var version = lionWebVersion.VersionString;
-        var languageDir = new DirectoryInfo(Path.Combine(_resourcesBase, version, _languages));
+        var languageDir = new DirectoryInfo(Path.Combine(folder.FullName, _languages));
         if (!languageDir.Exists)
         {
             return [];
@@ -91,7 +88,7 @@ public abstract class ExternalDeltaTestsBase
 
         List<SerializationChunk> chunks = languageDir.EnumerateFiles("*.json")
             .OrderBy(f => f.Name, StringComparer.Ordinal)
-            .Select(ReadChunk)
+            .Select(f => ReadChunk(f, lionWebVersion))
             .ToList();
 
         var languageDeserializer = new LanguageDeserializerBuilder()
@@ -131,12 +128,12 @@ public abstract class ExternalDeltaTestsBase
 
     #region (De)serialization
 
-    private static SerializationChunk ReadChunk(FileInfo fileInfo) =>
-        JsonUtils.ReadJsonFromString<SerializationChunk>(File.ReadAllText(fileInfo.FullName));
+    private static SerializationChunk ReadChunk(FileInfo fileInfo, LionWebVersions lionWebVersion) =>
+        JsonUtils.ReadJsonFromString<SerializationChunk>(Expand(File.ReadAllText(fileInfo.FullName), lionWebVersion));
 
     protected static IForest DeserializeModel(FileInfo fileInfo, LionWebVersions lionWebVersion, List<Language> languages)
     {
-        var chunk = ReadChunk(fileInfo);
+        var chunk = ReadChunk(fileInfo, lionWebVersion);
         Assert.AreEqual(lionWebVersion.VersionString, chunk.SerializationFormatVersion,
             $"{fileInfo.FullName} has unexpected serializationFormatVersion");
 
@@ -150,8 +147,42 @@ public abstract class ExternalDeltaTestsBase
         return result;
     }
 
-    protected static T DeserializeDelta<T>(FileInfo fileInfo) where T : class, IDeltaContent =>
-        new DeltaSerializer().Deserialize<T>(File.ReadAllText(fileInfo.FullName));
+    protected static T DeserializeDelta<T>(FileInfo fileInfo, LionWebVersions lionWebVersion) where T : class, IDeltaContent =>
+        new DeltaSerializer().Deserialize<T>(Expand(File.ReadAllText(fileInfo.FullName), lionWebVersion));
+
+    private static readonly Regex _builtinReference = new(
+        """("resolveInfo"\s*:\s*)"LionWeb\.LionCore_(builtins|M3)\.([^"]+)"(\s*,\s*"reference"\s*:\s*)null""",
+        RegexOptions.Compiled);
+
+    /// Expands version-agnostic resource content for <paramref name="lionWebVersion"/>:
+    /// <list type="bullet">
+    /// <item>replaces <c>${lionWebVersion}</c> with the version string;</item>
+    /// <item>for LionWeb 2023.1 only, rewrites references to LionCore-builtins / LionCore-M3 elements from
+    /// resolveInfo-with-prefix and <c>null</c> reference (2024.1+ style) to plain name resolveInfo and id reference (2023.1 style).</item>
+    /// </list>
+    /// Content of real version folders contains neither, so this is a no-op for them.
+    public static string Expand(string json, LionWebVersions lionWebVersion)
+    {
+        var result = json.Replace(_versionPlaceholder, lionWebVersion.VersionString);
+
+        if (lionWebVersion != LionWebVersions.v2023_1)
+            return result;
+
+        return _builtinReference.Replace(result, m =>
+        {
+            var language = m.Groups[2].Value == "builtins"
+                ? (Language)LionWebVersions.v2023_1.BuiltIns
+                : LionWebVersions.v2023_1.LionCore;
+            var parts = m.Groups[3].Value.Split('.');
+            IKeyed? target = language.Entities.FirstOrDefault(e => e.Name == parts[0]);
+            if (target != null && parts.Length > 1)
+                target = ((INode)target).Children().OfType<IKeyed>().FirstOrDefault(c => c.Name == parts[1]);
+            if (target == null || parts.Length > 2)
+                Assert.Fail($"Cannot resolve '{m.Groups[3].Value}' in language {language.Name} of LionWeb 2023.1");
+
+            return $"{m.Groups[1].Value}\"{target.Name}\"{m.Groups[4].Value}\"{target.GetId()}\"";
+        });
+    }
 
     #endregion
 }
