@@ -43,6 +43,72 @@ public class InstanceTests : LionWebVersionsTestBase
         AssertEquals([conceptNodeA, conceptNodeB], nodes);
     }
 
+    /// Reference to a built-in/M3 feature without target id: resolveInfo must be <c>&lt;prefix&gt;INamed.name</c> and resolve back.
+    [TestMethod]
+    [DataRow(typeof(IVersion2023_1))]
+    [DataRow(typeof(IVersion2024_1))]
+    [DataRow(typeof(IVersion2026_1))]
+    public void SameVersion_BuiltInFeatureReference(Type versionIface)
+    {
+        var lionWebVersion = LionWebVersions.GetByInterface(versionIface);
+        var language = CreateInstances(lionWebVersion, out INode conceptNodeA, out INode conceptNodeB,
+            out List<IReadableNode> input);
+
+        var feature = lionWebVersion.BuiltIns.INamed_name;
+        var myRef = ((Concept)language.ClassifierByKey("key-myConcept")).FeatureByKey("key-myRef");
+        conceptNodeB.Set(myRef, ReferenceTarget.FromNode(feature));
+
+        var serializer = new SerializerBuilder()
+            .WithLionWebVersion(lionWebVersion)
+            .WithPersistedLionCoreReferenceTargetIds(false)
+            .Build();
+        var chunk = serializer.SerializeToChunk(input);
+
+        var serializedNodeB = chunk.Nodes.First(n => n.Id == conceptNodeB.GetId());
+        var serializedRef = serializedNodeB.References.First(r => r.Reference.Key == "key-myRef");
+        var target = serializedRef.Targets.Single();
+        Assert.IsNull(target.Reference);
+        Assert.AreEqual("LionWeb.LionCore_builtins.INamed.name", target.ResolveInfo);
+
+        List<IReadableNode> nodes = Deserialize(language, lionWebVersion, chunk);
+
+        var deserializedB = nodes.Single(n => n.GetId() == conceptNodeB.GetId());
+        Assert.AreSame(feature, deserializedB.Get(myRef));
+    }
+
+    /// Reference to a built-in/M3 feature without target id: resolveInfo must be <c>&lt;prefix&gt;Concept.extends</c> and resolve back.
+    [TestMethod]
+    [DataRow(typeof(IVersion2023_1))]
+    [DataRow(typeof(IVersion2024_1))]
+    [DataRow(typeof(IVersion2026_1))]
+    public void SameVersion_M3FeatureReference(Type versionIface)
+    {
+        var lionWebVersion = LionWebVersions.GetByInterface(versionIface);
+        var language = CreateInstances(lionWebVersion, out INode conceptNodeA, out INode conceptNodeB,
+            out List<IReadableNode> input);
+
+        var feature = lionWebVersion.LionCore.Concept_extends;
+        var myRef = ((Concept)language.ClassifierByKey("key-myConcept")).FeatureByKey("key-myRef");
+        conceptNodeB.Set(myRef, ReferenceTarget.FromNode(feature));
+
+        var serializer = new SerializerBuilder()
+            .WithLionWebVersion(lionWebVersion)
+            .WithPersistedLionCoreReferenceTargetIds(false)
+            .Build();
+        var chunk = serializer.SerializeToChunk(input);
+
+        var serializedNodeB = chunk.Nodes.First(n => n.Id == conceptNodeB.GetId());
+        var serializedRef = serializedNodeB.References.First(r => r.Reference.Key == "key-myRef");
+        var target = serializedRef.Targets.Single();
+        Assert.IsNull(target.Reference);
+        Assert.AreEqual("LionWeb.LionCore_M3.Concept.extends", target.ResolveInfo);
+
+        List<IReadableNode> nodes = Deserialize(language, lionWebVersion, chunk);
+
+        var deserializedB = nodes.Single(n => n.GetId() == conceptNodeB.GetId());
+        Assert.AreSame(feature, deserializedB.Get(myRef));
+    }
+
     [TestMethod]
     public void Serialize23_Deserialize24()
     {
