@@ -30,7 +30,7 @@ public class VersionAgnosticResourcesTests : ExternalDeltaTestsBase
     [TestMethod]
     public void ExpandedAllEqualsVersionFolders()
     {
-        var allDir = ResourceFolders.All;
+        var allDir = ResourceFolder.All.Directory();
         var allFiles = allDir.EnumerateFiles("*.json", SearchOption.AllDirectories).ToList();
         Assert.IsNotEmpty(allFiles, "No files in resources/all");
 
@@ -40,7 +40,7 @@ public class VersionAgnosticResourcesTests : ExternalDeltaTestsBase
             foreach (var file in allFiles)
             {
                 var relative = Path.GetRelativePath(allDir.FullName, file.FullName);
-                var versionFile = Path.Combine(ResourceFolders.Of(version).FullName, relative);
+                var versionFile = Path.Combine(ResourceFolders.Of(version).Directory().FullName, relative);
                 var label = $"{version.VersionString}/{relative}";
 
                 // Files only present in all/ are version-agnostic scenarios without a version-specific counterpart.

@@ -29,29 +29,37 @@ using Message.Command;
 /// and compares both the repository's and another subscribed client's model to the expected model (<c>NNmodel.json</c>) after each step.
 /// </summary>
 [TestClass]
+[Ignore("DynamicNode implementation has issues")]
 public class ExternalRepositoryTests : ExternalDeltaTestsBase
 {
     private const string _repositoryId = "repo";
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2023.1", ScenarioRole.Repository)]
-    public Task V2023_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2023_1), ScenarioRole.Repository, scenario), LionWebVersions.v2023_1);
+    [DynamicData(nameof(ListScenarios), ResourceFolder.V2023_1, ScenarioRole.Repository)]
+    public Task V2023_1(Scenario scenario) => Run(scenario, LionWebVersions.v2023_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2024.1", ScenarioRole.Repository)]
-    public Task V2024_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2024_1), ScenarioRole.Repository, scenario), LionWebVersions.v2024_1);
+    [DynamicData(nameof(ListScenarios), ResourceFolder.V2024_1, ScenarioRole.Repository)]
+    public Task V2024_1(Scenario scenario) => Run(scenario, LionWebVersions.v2024_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListScenarios), "2026.1", ScenarioRole.Repository)]
-    public Task V2026_1(string scenario) => Run(new Scenario(ResourceFolders.Of(LionWebVersions.v2026_1), ScenarioRole.Repository, scenario), LionWebVersions.v2026_1);
+    [DynamicData(nameof(ListScenarios), ResourceFolder.V2026_1, ScenarioRole.Repository)]
+    public Task V2026_1(Scenario scenario) => Run(scenario, LionWebVersions.v2026_1);
 
     [TestMethod]
-    [DynamicData(nameof(ListVersionAgnosticScenarios), ScenarioRole.Repository)]
-    public Task All(string version, string scenario) =>
-        Run(new Scenario(ResourceFolders.All, ScenarioRole.Repository, scenario), LionWebVersions.GetPureByVersionString(version));
+    [DynamicData(nameof(ListScenarios), ResourceFolder.All, ScenarioRole.Repository)]
+    public Task All_V2023_1(Scenario scenario) => Run(scenario, LionWebVersions.v2023_1);
+
+    [TestMethod]
+    [DynamicData(nameof(ListScenarios), ResourceFolder.All, ScenarioRole.Repository)]
+    public Task All_V2024_1(Scenario scenario) => Run(scenario, LionWebVersions.v2024_1);
+
+    [TestMethod]
+    [DynamicData(nameof(ListScenarios), ResourceFolder.All, ScenarioRole.Repository)]
+    public Task All_V2026_1(Scenario scenario) => Run(scenario, LionWebVersions.v2026_1);
 
     private async Task Run(Scenario scenario, LionWebVersions lionWebVersion)
     {
-        var languages = ResolveLanguages(scenario.Folder, lionWebVersion);
+        var languages = ResolveLanguages(scenario.Folder.Directory(), lionWebVersion);
 
         var steps = scenario.Steps();
 

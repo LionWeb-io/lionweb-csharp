@@ -54,24 +54,11 @@ public abstract class ExternalDeltaTestsBase
 
     #region Scenario discovery
 
-    /// Lists all scenarios available for <paramref name="role"/> in LionWeb version <paramref name="versionString"/>.
-    /// Takes the version as string so it can be passed as constant <see cref="DynamicDataAttribute"/> argument.
-    public static IEnumerable<object[]> ListScenarios(string versionString, ScenarioRole role)
-    {
-        var lionWebVersion = LionWebVersions.GetPureByVersionString(versionString);
-        return Scenario.List(ResourceFolders.Of(lionWebVersion), role)
-            .Select(scenario => (object[])[scenario.Name])
+    /// Lists all scenarios available for <paramref name="role"/> in <paramref name="folder"/>.
+    public static IEnumerable<object[]> ListScenarios(ResourceFolder folder, ScenarioRole role) =>
+        Scenario.List(folder, role)
+            .Select(scenario => (object[])[scenario])
             .ToList();
-    }
-
-    /// Lists all (LionWeb version, scenario) pairs for the version-agnostic scenarios of <paramref name="role"/>.
-    public static IEnumerable<object[]> ListVersionAgnosticScenarios(ScenarioRole role)
-    {
-        var scenarios = Scenario.List(ResourceFolders.All, role);
-        return LionWebVersions.AllPureVersions
-            .SelectMany(v => scenarios.Select(s => (object[])[v.VersionString, s.Name]))
-            .ToList();
-    }
 
     #endregion
 
