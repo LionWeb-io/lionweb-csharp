@@ -1,0 +1,20 @@
+{
+  "messageKind": "ChildDeleted",
+  "deletedChild": "deleted",
+  "deletedDescendants": [],
+  "parent": "partition",
+  "containment": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "TestPartition-links"
+  },
+  "index": 0,
+  "sequenceNumber": 1,
+  "originCommands": [
+    {
+      "participationId": "otherParticipation",
+      "commandId": "cmd01"
+    }
+  ],
+  "additionalInfos": []
+}

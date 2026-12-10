@@ -1,0 +1,14 @@
+{
+  "messageKind": "AddReference",
+  "parent": "bof",
+  "reference": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "LinkTestConcept-reference_0_n"
+  },
+  "index": 0,
+  "newReference": "line",
+  "newResolveInfo": null,
+  "commandId": "cmd01",
+  "additionalInfos": []
+}
