@@ -35,7 +35,8 @@ using System.Text.RegularExpressions;
 /// Each scenario contains <c>00model.json</c> as initial model, and per step <c>NN</c>
 /// an input (<c>NNevent.json</c> for clients, <c>NNcommand.json</c> for repositories) and the expected model <c>NNmodel.json</c>.
 /// <c>resources/&lt;LionWeb version&gt;/languages/*.json</c> contains all languages used by that version's scenarios;
-/// they are loaded dynamically, so this project does not depend on any generated language.
+/// by default (see <see cref="ResolveLanguages"/>) they are loaded dynamically, so the dynamic test variants do not depend on any generated language.
+/// The <c>Generated</c> test variants replace them with generated equivalents looked up in <see cref="GeneratedLanguages"/>.
 /// </remarks>
 public abstract class ExternalDeltaTestsBase
 {
@@ -75,6 +76,11 @@ public abstract class ExternalDeltaTestsBase
     #endregion
 
     #region Languages
+
+    /// Provides the languages used by the scenarios in <paramref name="folder"/>.
+    /// Defaults to dynamically loading them from the JSON files; derived classes may substitute other implementations.
+    protected virtual List<Language> ResolveLanguages(DirectoryInfo folder, LionWebVersions lionWebVersion) =>
+        LoadLanguages(folder, lionWebVersion);
 
     /// Loads all languages from <paramref name="folder"/>, expanded for <paramref name="lionWebVersion"/>.
     protected static List<Language> LoadLanguages(DirectoryInfo folder, LionWebVersions lionWebVersion)

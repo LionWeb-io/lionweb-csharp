@@ -51,7 +51,7 @@ public class ExternalRepositoryTests : ExternalDeltaTestsBase
 
     private async Task Run(Scenario scenario, LionWebVersions lionWebVersion)
     {
-        var languages = LoadLanguages(scenario.Folder, lionWebVersion);
+        var languages = ResolveLanguages(scenario.Folder, lionWebVersion);
 
         var steps = scenario.Steps();
 

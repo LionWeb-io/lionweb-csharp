@@ -22,7 +22,7 @@ using System.Text.Json.Nodes;
 
 /// <summary>
 /// Ensures the version-agnostic resources in <c>resources/all</c>, expanded for a LionWeb version,
-/// are equivalent to the resources in that version's own folder.
+/// are equivalent to the corresponding resources in that version's own folder, if there are any.
 /// </summary>
 [TestClass]
 public class VersionAgnosticResourcesTests : ExternalDeltaTestsBase
@@ -43,11 +43,9 @@ public class VersionAgnosticResourcesTests : ExternalDeltaTestsBase
                 var versionFile = Path.Combine(ResourceFolders.Of(version).FullName, relative);
                 var label = $"{version.VersionString}/{relative}";
 
+                // Files only present in all/ are version-agnostic scenarios without a version-specific counterpart.
                 if (!File.Exists(versionFile))
-                {
-                    problems.Add($"{label}: missing");
                     continue;
-                }
 
                 var expanded = JsonNode.Parse(Expand(File.ReadAllText(file.FullName), version));
                 var expected = JsonNode.Parse(File.ReadAllText(versionFile));
