@@ -372,7 +372,7 @@ public class Serializer : ISerializer
     private static ResolveInfo ConcatResolveInfo(IReadableNode target, string prefix) =>
         prefix + target switch
         {
-            Feature f => f.GetFeatureClassifier().Name,
+            Feature f => f.GetFeatureClassifier().Name + ".",
             _ => SerializationConstants.Empty
         } + ((IKeyed)target).Name;
 

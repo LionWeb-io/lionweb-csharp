@@ -244,7 +244,7 @@ public abstract class DeserializerBase<T, H> : IDeserializer<T>
         var entity = language.Entities.FirstOrDefault(e => e.Name == entityName);
         return entity == null || parts.Length <= 1
             ? entity
-            : M1Extensions.Children(entity).FirstOrDefault(c => c.Name == parts[1]);
+            : M1Extensions.Children<IKeyed>(entity).FirstOrDefault(c => c.Name == parts[1]);
     }
 
     private IReadableNode? ResolveByName(string s)
