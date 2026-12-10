@@ -1,0 +1,11 @@
+{
+  "messageKind": "DeleteProperty",
+  "node": "c",
+  "property": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "DataTypeTestConcept-stringValue_0_1"
+  },
+  "commandId": "cmd01",
+  "additionalInfos": []
+}

@@ -1,0 +1,14 @@
+{
+  "messageKind": "MoveChildInSameContainmentInSameParent",
+  "parent": "partition",
+  "containment": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "TestPartition-links"
+  },
+  "oldIndex": 0,
+  "indexOffset": 2,
+  "movedChild": "moved",
+  "commandId": "cmd01",
+  "additionalInfos": []
+}

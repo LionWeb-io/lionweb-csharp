@@ -1,0 +1,20 @@
+{
+  "messageKind": "MoveChildFromContainmentInOtherParent",
+  "newParent": "partition",
+  "newContainment": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "TestPartition-links"
+  },
+  "newIndex": 1,
+  "oldParent": "origin",
+  "oldContainment": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "LinkTestConcept-containment_1_n"
+  },
+  "oldIndex": 0,
+  "movedChild": "moved",
+  "commandId": "cmd01",
+  "additionalInfos": []
+}

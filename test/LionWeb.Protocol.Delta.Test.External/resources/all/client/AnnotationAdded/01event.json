@@ -1,0 +1,57 @@
+{
+  "messageKind": "AnnotationAdded",
+  "parent": "a",
+  "newAnnotation": {
+    "nodes": [
+      {
+        "id": "added",
+        "classifier": {
+          "language": "TestLanguage",
+          "version": "0",
+          "key": "TestAnnotation"
+        },
+        "properties": [
+          {
+            "property": {
+              "language": "LionCore-builtins",
+              "version": "${lionWebVersion}",
+              "key": "LionCore-builtins-INamed-name"
+            },
+            "value": null
+          }
+        ],
+        "containments": [
+          {
+            "containment": {
+              "language": "TestLanguage",
+              "version": "0",
+              "key": "TestAnnotation-containment"
+            },
+            "children": []
+          }
+        ],
+        "references": [
+          {
+            "reference": {
+              "language": "TestLanguage",
+              "version": "0",
+              "key": "TestAnnotation-ref"
+            },
+            "targets": []
+          }
+        ],
+        "annotations": [],
+        "parent": "a"
+      }
+    ]
+  },
+  "index": 0,
+  "sequenceNumber": 1,
+  "originCommands": [
+    {
+      "participationId": "otherParticipation",
+      "commandId": "cmd01"
+    }
+  ],
+  "additionalInfos": []
+}

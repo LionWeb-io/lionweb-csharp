@@ -1,0 +1,25 @@
+{
+  "messageKind": "ChildMovedFromOtherContainmentInSameParent",
+  "newContainment": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "LinkTestConcept-containment_0_1"
+  },
+  "newIndex": 0,
+  "movedChild": "moved",
+  "parent": "origin",
+  "oldContainment": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "LinkTestConcept-containment_1_n"
+  },
+  "oldIndex": 0,
+  "sequenceNumber": 1,
+  "originCommands": [
+    {
+      "participationId": "otherParticipation",
+      "commandId": "cmd01"
+    }
+  ],
+  "additionalInfos": []
+}

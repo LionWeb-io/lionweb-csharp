@@ -1,0 +1,148 @@
+{
+  "serializationFormatVersion": "${lionWebVersion}",
+  "languages": [
+    {
+      "key": "TestLanguage",
+      "version": "0"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "partition",
+      "classifier": {
+        "language": "TestLanguage",
+        "version": "0",
+        "key": "TestPartition"
+      },
+      "properties": [
+        {
+          "property": {
+            "language": "LionCore-builtins",
+            "version": "${lionWebVersion}",
+            "key": "LionCore-builtins-INamed-name"
+          },
+          "value": null
+        }
+      ],
+      "containments": [
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "TestPartition-links"
+          },
+          "children": [
+            "c"
+          ]
+        },
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "TestPartition-data"
+          },
+          "children": []
+        }
+      ],
+      "references": [],
+      "annotations": [],
+      "parent": null
+    },
+    {
+      "id": "c",
+      "classifier": {
+        "language": "TestLanguage",
+        "version": "0",
+        "key": "LinkTestConcept"
+      },
+      "properties": [
+        {
+          "property": {
+            "language": "LionCore-builtins",
+            "version": "${lionWebVersion}",
+            "key": "LionCore-builtins-INamed-name"
+          },
+          "value": "Bye"
+        }
+      ],
+      "containments": [
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-containment_1_n"
+          },
+          "children": []
+        },
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-containment_0_n"
+          },
+          "children": []
+        },
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-containment_1"
+          },
+          "children": []
+        },
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-containment_0_1"
+          },
+          "children": []
+        },
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-otherContainment_0_1"
+          },
+          "children": []
+        }
+      ],
+      "references": [
+        {
+          "reference": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-reference_0_n"
+          },
+          "targets": []
+        },
+        {
+          "reference": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-reference_1_n"
+          },
+          "targets": []
+        },
+        {
+          "reference": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-reference_1"
+          },
+          "targets": []
+        },
+        {
+          "reference": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "LinkTestConcept-reference_0_1"
+          },
+          "targets": []
+        }
+      ],
+      "annotations": [],
+      "parent": "partition"
+    }
+  ]
+}

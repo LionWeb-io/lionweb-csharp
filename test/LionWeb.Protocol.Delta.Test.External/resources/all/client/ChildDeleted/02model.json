@@ -1,0 +1,50 @@
+{
+  "serializationFormatVersion": "${lionWebVersion}",
+  "languages": [
+    {
+      "key": "TestLanguage",
+      "version": "0"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "partition",
+      "classifier": {
+        "language": "TestLanguage",
+        "version": "0",
+        "key": "TestPartition"
+      },
+      "properties": [
+        {
+          "property": {
+            "language": "LionCore-builtins",
+            "version": "${lionWebVersion}",
+            "key": "LionCore-builtins-INamed-name"
+          },
+          "value": null
+        }
+      ],
+      "containments": [
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "TestPartition-links"
+          },
+          "children": []
+        },
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "TestPartition-data"
+          },
+          "children": []
+        }
+      ],
+      "references": [],
+      "annotations": [],
+      "parent": null
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "messageKind": "PropertyChanged",
+  "node": "c",
+  "property": {
+    "language": "LionCore-builtins",
+    "version": "${lionWebVersion}",
+    "key": "LionCore-builtins-INamed-name"
+  },
+  "newValue": "Bye",
+  "oldValue": "Hello",
+  "sequenceNumber": 1,
+  "originCommands": [
+    {
+      "participationId": "otherParticipation",
+      "commandId": "cmd01"
+    }
+  ],
+  "additionalInfos": []
+}
