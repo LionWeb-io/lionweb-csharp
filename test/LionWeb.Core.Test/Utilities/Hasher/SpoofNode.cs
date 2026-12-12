@@ -17,8 +17,8 @@
 
 namespace LionWeb.Core.Test.Utilities.Hasher;
 
-using Core.Serialization;
 using Languages.Generated.V2024_1.Shapes.M2;
+using M1.Derived;
 using M3;
 using System.Diagnostics.CodeAnalysis;
 
@@ -129,12 +129,15 @@ class SpoofNode(string id) : IShape
     bool IWritableNode.InsertReferencesRaw(Reference reference, Index index, ReferenceTarget target) => false;
 
     bool IWritableNode.RemoveReferencesRaw(Reference reference, ReferenceTarget target) => false;
+    public HashSet<IDerivedRelation> GetDerivationRelations() => throw new NotImplementedException();
 
-    string? IReadableNode.GetBaseReference() => null;
+    public IDerivation? GetDerivation() => throw new NotImplementedException();
 
-    SerializedDerivedPartition? IReadableNode.GetDerivedPartition() => null;
+    public void AddDerivationRelation(IDerivedRelation derivedRelation) => throw new NotImplementedException();
 
-    void IWritableNode.SetBaseReference(string? baseReference) { }
+    public void RemoveDerivationRelation(IDerivedRelation derivedRelation) => throw new NotImplementedException();
 
-    void IWritableNode.SetDerivedPartition(SerializedDerivedPartition? derivedPartition) { }
+    public void AddDerived<Tderived>(Tderived derived, IDerivation derivation) where Tderived : class, INode => throw new NotImplementedException();
+
+    public void RemoveDerived(INode derived) => throw new NotImplementedException();
 }

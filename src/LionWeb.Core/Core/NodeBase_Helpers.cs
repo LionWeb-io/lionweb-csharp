@@ -86,6 +86,7 @@ public abstract partial class NodeBase
         if (child == null)
             return;
 
+        AssertCompatibleDerivation(child, this);
         DetachChildInternal((INode)child);
         SetParentInternal((INode)child, this);
     }
@@ -133,6 +134,7 @@ public abstract partial class NodeBase
         {
             if (n is INode iNode)
             {
+                AssertCompatibleDerivation(iNode, this);
                 DetachChildInternal(iNode);
                 SetParentInternal(iNode, this);
             }

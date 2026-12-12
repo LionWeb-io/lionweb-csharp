@@ -90,14 +90,14 @@ public record SerializedLanguageReference
 
 public record SerializedDerivedPartition
 {
-    public string BasePartition { get; init; }
-    public SerializedDerivationSpecifier Specifier { get; init; }
+    public string[] BasePartitions { get; init; } = [];
+    public SerializedDerivation Derivation { get; init; }
 }
 
-public record SerializedDerivationSpecifier
+public record SerializedDerivation
 {
     public string Kind { get; init; }
-    public string? Flavor { get; init; }
+    public string Flavor { get; init; }
 }
 
 public record SerializedNode
@@ -115,7 +115,7 @@ public record SerializedNode
     public string? Parent { get; init; }
     
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? BaseReference { get; init; }
+    public string[]? DerivedFrom { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SerializedDerivedPartition? DerivedPartition { get; init; }

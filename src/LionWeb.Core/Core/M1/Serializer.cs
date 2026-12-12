@@ -141,6 +141,25 @@ public class Serializer : ISerializer
 
         var annotationIds = SerializeAnnotations(node);
 
+        string[]? derivedFrom = null;
+        if (node.GetDerivationRelations() is { Count: > 0 } derivationRelations)
+        {
+            derivedFrom = derivationRelations.Select(r => r.BaseId).ToArray();
+        }
+        
+        SerializedDerivedPartition? derivedPartition = null;
+        if (node is IPartitionInstance partition)
+        {
+            if (partition.GetPartitionDerivation() is { } partitionDerivation)
+            {
+                derivedPartition = new SerializedDerivedPartition()
+                {
+                    Derivation = new SerializedDerivation() { Kind = partitionDerivation.Kind, Flavor = partitionDerivation.Flavor ?? throw new ArgumentException() },
+                    BasePartitions = partition.CollectBasePartitions().Select(p => p.GetId()).ToArray()
+                };
+            }
+        }
+
         return new()
         {
             Id = node.GetId(),
@@ -150,8 +169,8 @@ public class Serializer : ISerializer
             References = serializedSingleReferences.Concat(serializedMultipleReferences).ToArray(),
             Annotations = annotationIds,
             Parent = node.GetParent()?.GetId(),
-            BaseReference = node.GetBaseReference(),
-            DerivedPartition = node.GetDerivedPartition()
+            DerivedFrom  = derivedFrom,
+            DerivedPartition = derivedPartition
         };
     }
 

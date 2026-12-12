@@ -17,17 +17,14 @@
 
 namespace LionWeb.Core;
 
+using M1.Derived;
 using M3;
-using Serialization;
 using System.Diagnostics.CodeAnalysis;
 
 /// An interface that LionWeb AST nodes implement to provide <em>read</em> access.
 /// <seealso cref="LionWeb.Core.M1.Raw.IReadableNodeRawExtensions"/>
 public interface IReadableNode
 {
-    protected internal NodeId? GetBaseReference();
-    protected internal SerializedDerivedPartition? GetDerivedPartition();
-    
     /// The <em>unique within the repository</em> ID of the node.
     /// A node id has no "meaning". 
     /// An id must be a valid <i>identifier</i>, i.e. a non-empty string of arbitrary length
@@ -74,6 +71,20 @@ public interface IReadableNode
     /// <seealso cref="CollectAllSetFeatures"/>
     public bool TryGet(Feature feature, [NotNullWhen(true)] out object? value);
 
+    #region Derived
+
+    /// <summary>
+    /// All relations between this node and other base or derived nodes.
+    /// </summary>
+    protected internal HashSet<IDerivedRelation> GetDerivationRelations();
+    
+    /// <summary>
+    /// The <see cref="IDerivation"/> this node acts as derived node for, if any.
+    /// </summary>
+    protected internal IDerivation? GetDerivation();
+
+    #endregion
+    
     #region raw api
 
     /// <summary>

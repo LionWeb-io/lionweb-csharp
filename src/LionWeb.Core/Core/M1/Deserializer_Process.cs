@@ -17,12 +17,19 @@
 
 namespace LionWeb.Core.M1;
 
+using Derived;
 using M2;
 using M3;
 using Serialization;
 
 public partial class Deserializer
 {
+    private readonly record struct IncompleteDerivedRelation(NodeId BaseId, IReadableNode Derived) : IDerivedRelation
+    {
+        public IReadableNode? Base => null;
+        public NodeId DerivedId => Derived.GetId();
+        public IDerivation Derivation => null;
+    }
     /// <inheritdoc />
     public override void Process(SerializedNode serializedNode)
     {
@@ -31,9 +38,24 @@ public partial class Deserializer
             INode? node = _deserializerMetaInfo.Instantiate(id, serializedNode.Classifier);
             if (node == null)
                 return null;
-            
-            node.SetBaseReference(serializedNode.BaseReference);
-            node.SetDerivedPartition(serializedNode.DerivedPartition);
+
+            if (serializedNode.DerivedFrom is { } derivedFrom)
+            {
+                foreach (var baseNodeId in derivedFrom)
+                {
+                    node.AddDerivationRelation(new IncompleteDerivedRelation(baseNodeId, node));
+                }
+            }
+
+            if (serializedNode.DerivedPartition is { Derivation: {Kind: {} kind, Flavor: {} flavor} } derivedPartition)
+            {
+                if (node is not IPartitionInstance partition)
+                {
+                    throw new DeserializerException($"Not a partition node: {node.GetId()} (has {nameof(SerializedNode.DerivedPartition)} {derivedPartition})");
+                }
+                
+                partition.SetPartitionDerivation(new GenericDerivation(kind, flavor));
+            }
 
             DeserializeProperties(serializedNode, node);
             return node;
