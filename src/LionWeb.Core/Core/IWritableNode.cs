@@ -468,6 +468,7 @@ public interface IWritableNode<T> : IReadableNode<T>, IWritableNode where T : cl
             if (derived is T t)
             {
                 AddDerived(t, derivation);
+                return;
             }
 
             throw new UnsupportedNodeTypeException(derived, nameof(derived));
@@ -480,6 +481,7 @@ public interface IWritableNode<T> : IReadableNode<T>, IWritableNode where T : cl
             if (derived is T t)
             {
                 RemoveDerived(t);
+                return;
             }
 
             throw new UnsupportedNodeTypeException(derived, nameof(derived));

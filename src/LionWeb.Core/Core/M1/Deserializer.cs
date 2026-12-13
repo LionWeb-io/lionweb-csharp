@@ -38,6 +38,7 @@ public partial class Deserializer : DeserializerBase<IWritableNode, IDeserialize
 
     protected readonly Dictionary<NodeId, SerializedReference[]> _referencesByOwnerId = new();
     protected readonly Dictionary<NodeId, NodeId[]> _annotationsByOwnerId = new();
+    protected readonly Dictionary<NodeId, NodeId[]> _baseNodesByDerivedId = new();
 
     /// <inheritdoc />
     public Deserializer(LionWebVersions lionWebVersion, IDeserializerHandler? handler = null) :

@@ -141,24 +141,9 @@ public class Serializer : ISerializer
 
         var annotationIds = SerializeAnnotations(node);
 
-        string[]? derivedFrom = null;
-        if (node.GetDerivationRelations() is { Count: > 0 } derivationRelations)
-        {
-            derivedFrom = derivationRelations.Select(r => r.BaseId).ToArray();
-        }
-        
-        SerializedDerivedPartition? derivedPartition = null;
-        if (node is IPartitionInstance partition)
-        {
-            if (partition.GetPartitionDerivation() is { } partitionDerivation)
-            {
-                derivedPartition = new SerializedDerivedPartition()
-                {
-                    Derivation = new SerializedDerivation() { Kind = partitionDerivation.Kind, Flavor = partitionDerivation.Flavor ?? throw new ArgumentException() },
-                    BasePartitions = partition.CollectBasePartitions().Select(p => p.GetId()).ToArray()
-                };
-            }
-        }
+        var derivedFrom = CollectDerivedFrom(node);
+
+        var derivedPartition = ExtractDerivedPartition(node);
 
         return new()
         {
@@ -188,6 +173,39 @@ public class Serializer : ISerializer
         Reference => _m3.Reference,
         _ => node.GetClassifier()
     };
+
+    private static string[]? CollectDerivedFrom(IReadableNode node)
+    {
+        string[]? derivedFrom = null;
+        var baseRelations = node.GetDerivationRelations()
+            .Where(r => r.Derived == node)
+            .Select(r => r.BaseId)
+            .ToArray();
+        if (baseRelations.Length > 0)
+        {
+            derivedFrom = baseRelations;
+        }
+
+        return derivedFrom;
+    }
+
+    private static SerializedDerivedPartition? ExtractDerivedPartition(IReadableNode node)
+    {
+        SerializedDerivedPartition? derivedPartition = null;
+        if (node is IPartitionInstance partition)
+        {
+            if (partition.GetPartitionDerivation() is { } partitionDerivation)
+            {
+                derivedPartition = new SerializedDerivedPartition()
+                {
+                    Derivation = new SerializedDerivation() { Kind = partitionDerivation.Kind, Flavor = partitionDerivation.Flavor ?? throw new ArgumentException() },
+                    BasePartitions = partition.CollectBasePartitions().Select(p => p.GetId()).ToArray()
+                };
+            }
+        }
+
+        return derivedPartition;
+    }
 
     private Dictionary<Feature, object?> CollectFeatureValues(IReadableNode node, Classifier classifier)
     {

@@ -79,6 +79,8 @@ public interface IDeserializer
     /// Takes care of <see cref="IDeserializerHandler.UnresolvableReferenceTarget"/>.
     /// and <see cref="IDeserializerHandler.InvalidReference"/>.
     protected internal void InstallNodeReferences(NodeId nodeId, SerializedReference[] references);
+
+    protected internal void InstallBaseNodes(NodeId derivedNode, NodeId[] baseNodes);
 }
 
 /// <inheritdoc />

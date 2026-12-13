@@ -24,12 +24,6 @@ using Serialization;
 
 public partial class Deserializer
 {
-    private readonly record struct IncompleteDerivedRelation(NodeId BaseId, IReadableNode Derived) : IDerivedRelation
-    {
-        public IReadableNode? Base => null;
-        public NodeId DerivedId => Derived.GetId();
-        public IDerivation Derivation => null;
-    }
     /// <inheritdoc />
     public override void Process(SerializedNode serializedNode)
     {
@@ -38,14 +32,6 @@ public partial class Deserializer
             INode? node = _deserializerMetaInfo.Instantiate(id, serializedNode.Classifier);
             if (node == null)
                 return null;
-
-            if (serializedNode.DerivedFrom is { } derivedFrom)
-            {
-                foreach (var baseNodeId in derivedFrom)
-                {
-                    node.AddDerivationRelation(new IncompleteDerivedRelation(baseNodeId, node));
-                }
-            }
 
             if (serializedNode.DerivedPartition is { Derivation: {Kind: {} kind, Flavor: {} flavor} } derivedPartition)
             {
@@ -67,6 +53,7 @@ public partial class Deserializer
         RegisterContainments(serializedNode, nodeId);
         RegisterReferences(serializedNode, nodeId);
         RegisterAnnotations(serializedNode, nodeId);
+        RegisterBaseNodes(serializedNode, nodeId);
     }
 
     private void DeserializeProperties(SerializedNode serializedNode, IWritableNode node)
@@ -117,4 +104,11 @@ public partial class Deserializer
         _containmentsByOwnerId[nodeId] = serializedNode
             .Containments;
     }
+
+    private void RegisterBaseNodes(SerializedNode serializedNode, NodeId nodeId)
+    {
+        if (serializedNode.DerivedFrom is { Length: > 0 } derivedFrom)
+            _baseNodesByDerivedId[nodeId] = derivedFrom;
+    }
+
 }

@@ -152,10 +152,7 @@ public class DerivedNodesTests : SerializationTestsBase
         outputStream.Seek(0, SeekOrigin.Begin);
         var output = new StreamReader(outputStream).ReadToEnd();
 
-        var expected = input.Replace(" ", "").Replace("\n", "")
-                // TODO FIXME: Deserializer doesn't connect nodes yet
-                .Replace("""["basePartitionA"]""", "[]")
-            ;
+        var expected = input.Replace(" ", "").Replace("\n", "");
         Assert.AreEqual(expected, output);
     }
 }

@@ -18,6 +18,7 @@
 namespace LionWeb.Core.Test.Deserialization.BackwardsCompatibility;
 
 using M1;
+using M1.Derived;
 using M3;
 
 /// Delegates all calls to <paramref name="delegateHandler"/>.
@@ -96,4 +97,16 @@ public class OldDeserializerDelegatingHandler(IDeserializerHandler delegateHandl
     /// <inheritdoc />
     public virtual void InvalidReference(IReadableNode node) =>
         delegateHandler.InvalidReference(node);
+
+    /// <inheritdoc />
+    public IWritableNode? InvalidDerivedNode(IReadableNode node) =>
+        delegateHandler.InvalidDerivedNode(node);
+
+    /// <inheritdoc />
+    public IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, string baseNodeId) =>
+        delegateHandler.InvalidBaseNode(derivedNode, baseNode, baseNodeId);
+
+    /// <inheritdoc />
+    public IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition) =>
+        delegateHandler.MissingPartitionDerivation(derivedNode, derivedPartition);
 }

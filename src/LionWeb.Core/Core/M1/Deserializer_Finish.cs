@@ -30,6 +30,7 @@ public partial class Deserializer
             InstallContainments(nodeId);
             InstallReferences(nodeId);
             InstallAnnotations(nodeId);
+            InstallBaseNodes(nodeId);
         }
 
         return FilterRootNodes();
@@ -110,6 +111,18 @@ public partial class Deserializer
             result = _handler.InvalidAnnotation(result, node);
 
         return PreventCircularContainment(node, result);
+    }
+
+    #endregion
+
+    #region Base nodes
+
+    private void InstallBaseNodes(NodeId nodeId)
+    {
+        if (!_baseNodesByDerivedId.TryGetValue(nodeId, out var baseNodes) || baseNodes.Length == 0)
+            return;
+
+        InstallBaseNodes(nodeId, baseNodes);
     }
 
     #endregion
