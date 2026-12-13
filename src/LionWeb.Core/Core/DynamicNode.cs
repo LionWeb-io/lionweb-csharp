@@ -426,7 +426,7 @@ public class DynamicNode : NodeBase
     {
         if (_settings.TryGetValue(containment, out var value))
         {
-            if (value is List<INode> l && l.Count > index)
+            if (value is List<INode> l && l.Count >= index)
             {
                 l.Insert(index, (INode)node);
                 DetachChildInternal((INode)node);
