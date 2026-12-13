@@ -16,6 +16,7 @@ using global::LionWeb.Core.VersionSpecific.V2026_1;
 using global::System;
 using global::System.Collections.Generic;
 using global::System.Diagnostics.CodeAnalysis;
+using M1.Derived;
 
 [LionCoreLanguage(Key = "TestLanguage", Version = "0")]
 public partial class TestLanguageLanguage : LanguageBase<ITestLanguageFactory>
@@ -2167,6 +2168,10 @@ public partial class TestPartition : ConceptInstanceBase, INamedWritable, IParti
 	{
 		_notificationProducer = new PartitionNotificationProducer(this);
 	}
+
+    private IDerivation? _partitionDerivation;
+    public IDerivation? GetPartitionDerivation() => _partitionDerivation;
+    public void SetPartitionDerivation(IDerivation derivation) => _partitionDerivation = Core.IPartitionInstance.AssurePartitionDerivationConsistent(this, derivation);
 
 	/// <inheritdoc/>
         public override Concept GetConcept() => TestLanguageLanguage.Instance.TestPartition;

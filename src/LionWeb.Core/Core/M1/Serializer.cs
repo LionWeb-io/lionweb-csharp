@@ -141,6 +141,10 @@ public class Serializer : ISerializer
 
         var annotationIds = SerializeAnnotations(node);
 
+        var derivedFrom = CollectDerivedFrom(node);
+
+        var derivedPartition = ExtractDerivedPartition(node);
+
         return new()
         {
             Id = node.GetId(),
@@ -149,7 +153,9 @@ public class Serializer : ISerializer
             Containments = serializedSingleContainments.Concat(serializedMultipleContainments).ToArray(),
             References = serializedSingleReferences.Concat(serializedMultipleReferences).ToArray(),
             Annotations = annotationIds,
-            Parent = node.GetParent()?.GetId()
+            Parent = node.GetParent()?.GetId(),
+            DerivedFrom  = derivedFrom,
+            DerivedPartition = derivedPartition
         };
     }
 
@@ -167,6 +173,39 @@ public class Serializer : ISerializer
         Reference => _m3.Reference,
         _ => node.GetClassifier()
     };
+
+    private static string[]? CollectDerivedFrom(IReadableNode node)
+    {
+        string[]? derivedFrom = null;
+        var baseRelations = node.GetDerivationRelations()
+            .Where(r => r.Derived == node)
+            .Select(r => r.BaseId)
+            .ToArray();
+        if (baseRelations.Length > 0)
+        {
+            derivedFrom = baseRelations;
+        }
+
+        return derivedFrom;
+    }
+
+    private static SerializedDerivedPartition? ExtractDerivedPartition(IReadableNode node)
+    {
+        SerializedDerivedPartition? derivedPartition = null;
+        if (node is IPartitionInstance partition)
+        {
+            if (partition.GetPartitionDerivation() is { } partitionDerivation)
+            {
+                derivedPartition = new SerializedDerivedPartition()
+                {
+                    Derivation = new SerializedDerivation() { Kind = partitionDerivation.Kind, Flavor = partitionDerivation.Flavor ?? throw new ArgumentException() },
+                    BasePartitions = partition.CollectBasePartitions().Select(p => p.GetId()).ToArray()
+                };
+            }
+        }
+
+        return derivedPartition;
+    }
 
     private Dictionary<Feature, object?> CollectFeatureValues(IReadableNode node, Classifier classifier)
     {

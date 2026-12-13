@@ -17,6 +17,8 @@
 
 namespace LionWeb.Core;
 
+using M1;
+using M1.Derived;
 using M3;
 using Notification.Partition;
 using Notification.Pipe;
@@ -25,6 +27,54 @@ using Notification.Pipe;
 /// <inheritdoc />
 public interface IPartitionInstance : IConceptInstance
 {
+    /// <summary>
+    /// This partition's <see cref="IDerivation"/>, if any.
+    /// </summary>
+
+    IDerivation? GetPartitionDerivation() => null;
+    
+    /// <summary>
+    /// Sets this partition's <see cref="IDerivation"/>.
+    /// </summary>
+    /// <exception cref="DerivationMismatchException">If this partition already contains derived nodes with an incompatible <paramref name="derivation"/>.</exception>
+    void SetPartitionDerivation(IDerivation derivation) => throw new NotImplementedException();
+
+    protected static IDerivation AssurePartitionDerivationConsistent(IPartitionInstance self, IDerivation derivation)
+    {
+        var derivedRelation = self.Descendants(_ => true, true, true)
+            .SelectMany(n => n.GetDerivationRelations().Where(r => r.Derived == n))
+            .FirstOrDefault(r => !r.Derivation.Equals(derivation));
+        
+        return derivedRelation is null
+            ? derivation
+            : throw new DerivationMismatchException(derivedRelation, derivation);
+    }
+
+    /// <summary>
+    /// Collects all derived partitions of this partition
+    /// (i.e. partitions that contain derived nodes of nodes in this partition).
+    /// </summary>
+    IEnumerable<IDerivedRelation> CollectDerivedPartitions() =>
+        this.Descendants(_ => true, true, true)
+            .SelectMany(n => n.GetDerivationRelations().Where(r => r.Base == n))
+            .Select(r => (partition: r.Derived.GetPartition(), r.Derivation))
+            .Where(p => p.partition is not null)
+            .Select(p => IDerivedRelation.Create(this, p.partition!, p.Derivation))
+            .Distinct();
+
+    /// <summary>
+    /// Collects all base partitions of this partition
+    /// (i.e. partitions that contain base nodes of nodes in this partition).
+    /// </summary>
+    protected internal IEnumerable<IPartitionInstance> CollectBasePartitions() =>
+        (GetPartitionDerivation() is null
+            ? []
+            : this.Descendants(_ => true, true, true)
+                .SelectMany(n => n.GetBaseNodes())
+                .Select(b => b.GetPartition())
+                .Distinct()
+                .Where(p => p is not null))!;
+
     /// Optional hook to listen to partition notifications.
     /// Not supported by every implementation. 
     INotificationSender? GetNotificationSender() => GetNotificationProducer();
@@ -42,8 +92,16 @@ public interface IPartitionInstance<out T> : IConceptInstance<T>, IPartitionInst
 /// Base implementation of <see cref="IPartitionInstance{T}"/>.
 public abstract class PartitionInstanceBase : ConceptInstanceBase, IPartitionInstance<INode>
 {
+    private IDerivation? _partitionDerivation;
+
     /// <inheritdoc />
     protected PartitionInstanceBase(NodeId id) : base(id) { }
+
+    /// <inheritdoc />
+    public IDerivation? GetPartitionDerivation() => _partitionDerivation;
+
+    /// <inheritdoc />
+    public void SetPartitionDerivation(IDerivation derivation) => _partitionDerivation = derivation;
 
     /// <inheritdoc />
     public INotificationSender? GetNotificationSender() => GetNotificationProducer();

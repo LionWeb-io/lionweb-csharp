@@ -19,6 +19,7 @@ namespace LionWeb.Core.Test.Deserialization.BackwardsCompatibility;
 
 using Core.Serialization;
 using M1;
+using M1.Derived;
 using M3;
 
 /// Throws some variant of <see cref="LionWebExceptionBase"/> for any callback.
@@ -132,6 +133,22 @@ public class OldDeserializerExceptionHandler : IDeserializerHandler
     public virtual bool SkipDeserializingDependentNode(ICompressedId id) =>
         throw new DeserializerException(
             $"Skip deserializing node with id '{id}' because dependentLanguages contains node with same id");
+
+    #region Derived nodes
+
+    /// <inheritdoc />
+    public IWritableNode? InvalidDerivedNode(IReadableNode node) =>
+        throw new DeserializerException($"Invalid derived node with id={node.GetId()}");
+
+    /// <inheritdoc />
+    public IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId) =>
+        throw new DeserializerException($"Invalid base node with id={baseNodeId} of derived node with id={derivedNode.GetId()}");
+
+    /// <inheritdoc />
+    public IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition) =>
+        throw new DeserializerException($"Missing partition derivation on partition with id={derivedPartition?.GetId() ?? "none"} for derived node with id={derivedNode.GetId()}");
+
+    #endregion
 }
 
 /// <summary>

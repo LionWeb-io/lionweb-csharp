@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core.M1;
 
+using Derived;
 using M3;
 using Serialization;
 
@@ -96,4 +97,16 @@ public class DeserializerDelegatingHandler(IDeserializerHandler delegateHandler)
     /// <inheritdoc />
     public virtual void InvalidReference(IReadableNode node) =>
         delegateHandler.InvalidReference(node);
+
+    /// <inheritdoc />
+    public IWritableNode? InvalidDerivedNode(IReadableNode node) =>
+        delegateHandler.InvalidDerivedNode(node);
+
+    /// <inheritdoc />
+    public IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId) =>
+        delegateHandler.InvalidBaseNode(derivedNode, baseNode, baseNodeId);
+
+    /// <inheritdoc />
+    public IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition) =>
+        delegateHandler.MissingPartitionDerivation(derivedNode, derivedPartition);
 }

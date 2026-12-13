@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core.M1;
 
+using Derived;
 using M3;
 using Serialization;
 
@@ -255,4 +256,8 @@ public interface IDeserializerHandler
     /// </summary>
     /// <param name="node">Node that cannot receive new references.</param>
     void InvalidReference(IReadableNode node);
+
+    IWritableNode? InvalidDerivedNode(IReadableNode node);
+    IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId);
+    IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition);
 }

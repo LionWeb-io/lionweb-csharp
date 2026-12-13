@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core;
 
+using M1.Derived;
 using M2;
 using M3;
 using System.Collections.Immutable;
@@ -29,6 +30,7 @@ using Utilities;
 public abstract class ReadableNodeBase<T> : IReadableNode<T> where T : IReadableNode
 {
     private static readonly IReadOnlyList<T> _emptyAnnotations = [];
+    private static readonly HashSet<IDerivedRelation> _emptyDerivationRelations = [];
     protected static readonly IReadOnlyList<ReferenceTarget> _emptyReferences = [];
 
     /// The <see cref="IBuiltInsLanguage"/> variant used for this node.
@@ -325,6 +327,20 @@ public abstract class ReadableNodeBase<T> : IReadableNode<T> where T : IReadable
 
         return result;
     }
+
+    #endregion
+
+    #region Derived
+
+    private HashSet<IDerivedRelation>? _derivationRelations;
+
+    HashSet<IDerivedRelation> IReadableNode.GetDerivationRelations() => ReadOnlyDerivationRelations();
+    IDerivation? IReadableNode.GetDerivation() => 
+        _derivationRelations?.FirstOrDefault(r => r.Derived == this)?.Derivation;
+
+    protected HashSet<IDerivedRelation> ReadOnlyDerivationRelations() => _derivationRelations ?? _emptyDerivationRelations;
+    
+    protected HashSet<IDerivedRelation> WritableDerivationRelations() => _derivationRelations ??= [];
 
     #endregion
 }

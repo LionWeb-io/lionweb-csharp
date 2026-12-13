@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core.M1;
 
+using Derived;
 using M3;
 using Serialization;
 
@@ -131,6 +132,22 @@ public class DeserializerExceptionHandler : IDeserializerHandler
     public virtual bool SkipDeserializingDependentNode(NodeId id) =>
         throw new DeserializerException(
             $"Skip deserializing node with id '{id}' because dependentLanguages contains node with same id");
+
+    #region Derived nodes
+
+    /// <inheritdoc />
+    public IWritableNode? InvalidDerivedNode(IReadableNode node) =>
+        throw new DeserializerException($"Invalid derived node with id={node.GetId()}");
+
+    /// <inheritdoc />
+    public IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId) =>
+        throw new DeserializerException($"Invalid base node with id={baseNodeId} of derived node with id={derivedNode.GetId()}");
+
+    /// <inheritdoc />
+    public IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition) =>
+        throw new DeserializerException($"Missing partition derivation on partition with id={derivedPartition?.GetId() ?? "none"} for derived node with id={derivedNode.GetId()}");
+
+    #endregion
 }
 
 /// <summary>

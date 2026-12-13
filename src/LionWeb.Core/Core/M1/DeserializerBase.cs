@@ -387,4 +387,55 @@ public abstract class DeserializerBase<T, H> : IDeserializer<T>
         _dependentNodesById.Values;
     
     #endregion
+    
+    #region Derived
+
+    /// Tries to find a base node in this order:
+    /// 1. <see cref="_deserializedNodesById"/>
+    /// 2. <see cref="_dependentNodesById"/>
+    protected IReadableNode? FindDerivedBase(NodeId baseId) =>
+        _deserializedNodesById.TryGetValue(baseId, out var ownNode)
+            ? ownNode
+            : LookupDependentNodeByIdOrDefault(baseId);
+
+    /// <inheritdoc />
+    void IDeserializer.InstallBaseNodes(NodeId derivedNodeId, NodeId[] baseNodeIds) =>
+        InstallBaseNodes(derivedNodeId, baseNodeIds);
+
+    /// <inheritdoc cref="IDeserializer.InstallBaseNodes"/>
+    protected void InstallBaseNodes(NodeId derivedNodeId, NodeId[] baseNodeIds)
+    {
+        T derivedNode = _deserializedNodesById[derivedNodeId];
+
+        if (derivedNode is not IWritableNode writableDerivedNode)
+        {
+            writableDerivedNode = _handler.InvalidDerivedNode(derivedNode);
+            if (writableDerivedNode is null)
+                return;
+        }
+
+        var derivedPartition = derivedNode.GetPartition();
+        var derivation = derivedPartition is not null
+            ? derivedPartition.GetPartitionDerivation() ?? _handler.MissingPartitionDerivation(derivedNode, derivedPartition)
+            : _handler.MissingPartitionDerivation(derivedNode, null);
+
+        if (derivation is null)
+            return;
+
+        foreach (var baseNodeId in baseNodeIds)
+        {
+            var baseNode = FindDerivedBase(baseNodeId);
+
+            if (baseNode is not IWritableNode writableBaseNode)
+            {
+                writableBaseNode = _handler.InvalidBaseNode(derivedNode, baseNode, baseNodeId);
+                if (writableBaseNode is null)
+                    continue;
+            }
+
+            writableBaseNode.AddDerived(writableDerivedNode, derivation);
+        }
+    }
+    
+    #endregion
 }

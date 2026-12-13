@@ -17,6 +17,8 @@
 
 namespace LionWeb.Core;
 
+using M1;
+using M1.Derived;
 using M2;
 using M3;
 
@@ -127,6 +129,44 @@ public interface IWritableNode : IReadableNode
     /// <exception cref="UnknownFeatureException">Thrown if the specified <paramref name="link"/> is not recognized by this node.</exception>
     public void Remove(Link? link, IEnumerable<IReadableNode> nodes);
 
+    #region Derived
+
+    /// <summary>
+    /// Adds <paramref name="derived"/> as derived node of this base node, with <see cref="IDerivation"/> <paramref name="derivation"/>.
+    /// </summary>
+    /// <exception cref="DerivationMismatchException">If
+    /// <list type="bullet">
+    /// <item><paramref name="derived"/> doesn't fit to <paramref name="derivation"/> of type <see cref="ITypedDerivation"/></item>
+    /// <item><paramref name="derived"/>'s <see cref="M1Extensions.GetPartition">partition</see>'s <see cref="IPartitionInstance.GetPartitionDerivation">derivation</see> doesn't fit <paramref name="derivation"/></item>
+    /// <item><paramref name="derived"/> already serves as derived node for a <see cref="IDerivation"/> that doesn't fit <paramref name="derivation"/></item>
+    /// </list>
+    /// </exception>
+    public void AddDerived(IWritableNode derived, IDerivation derivation);
+    
+    /// <summary>
+    /// Removes <paramref name="derived"/> as derived node from this base node, if this relation exists.
+    /// </summary>
+    public void RemoveDerived(IWritableNode derived);
+    
+    /// <summary>
+    /// Adds <paramref name="derivedRelation"/> to this node's derivation relations.
+    /// </summary>
+    /// <exception cref="DerivationMismatchException">If
+    /// <list type="bullet">
+    /// <item>this node is neither <paramref name="derivedRelation"/>'s <see cref="IDerivedRelation.Base"/> nor <see cref="IDerivedRelation.Derived"/> node</item> 
+    /// <item>this derived node's <see cref="M1Extensions.GetPartition">partition</see>'s <see cref="IPartitionInstance.GetPartitionDerivation">derivation</see> doesn't fit <see cref="IDerivedRelation.Derivation"/></item>
+    /// <item>this derived node already serves as derived node for a <see cref="IDerivation"/> that doesn't fit <see cref="IDerivedRelation.Derivation"/></item>
+    /// </list>
+    /// </exception>
+    protected internal void AddDerivationRelation(IDerivedRelation derivedRelation);
+    
+    /// <summary>
+    /// Removes <paramref name="derivedRelation"/> from this node's derived relations, if it exists.
+    /// </summary>
+    protected internal void RemoveDerivationRelation(IDerivedRelation derivedRelation);
+
+    #endregion
+    
     #region raw api
 
     #region Annotation
@@ -419,4 +459,41 @@ public interface IWritableNode<T> : IReadableNode<T>, IWritableNode where T : cl
 
     /// <inheritdoc cref="IWritableNode.RemoveAnnotations"/>
     public bool RemoveAnnotations(IEnumerable<T> annotations);
+    
+    #region Derived
+
+    void IWritableNode.AddDerived(IWritableNode derived, IDerivation derivation)
+    {
+        {
+            if (derived is T t)
+            {
+                AddDerived(t, derivation);
+                return;
+            }
+
+            throw new UnsupportedNodeTypeException(derived, nameof(derived));
+        }
+    }
+
+    void IWritableNode.RemoveDerived(IWritableNode derived)
+    {
+        {
+            if (derived is T t)
+            {
+                RemoveDerived(t);
+                return;
+            }
+
+            throw new UnsupportedNodeTypeException(derived, nameof(derived));
+        }
+    }
+
+    /// <inheritdoc cref="IWritableNode.AddDerived"/>
+    public void AddDerived<Tderived>(Tderived derived, IDerivation derivation) where Tderived : class, T;
+    
+    /// <inheritdoc cref="IWritableNode.RemoveDerived"/>
+    public void RemoveDerived(T derived);
+
+    #endregion
+
 }

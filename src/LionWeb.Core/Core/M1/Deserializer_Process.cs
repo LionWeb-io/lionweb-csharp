@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core.M1;
 
+using Derived;
 using M2;
 using M3;
 using Serialization;
@@ -32,6 +33,16 @@ public partial class Deserializer
             if (node == null)
                 return null;
 
+            if (serializedNode.DerivedPartition is { Derivation: {Kind: {} kind, Flavor: {} flavor} } derivedPartition)
+            {
+                if (node is not IPartitionInstance partition)
+                {
+                    throw new DeserializerException($"Not a partition node: {node.GetId()} (has {nameof(SerializedNode.DerivedPartition)} {derivedPartition})");
+                }
+                
+                partition.SetPartitionDerivation(new GenericDerivation(kind, flavor));
+            }
+
             DeserializeProperties(serializedNode, node);
             return node;
         });
@@ -42,6 +53,7 @@ public partial class Deserializer
         RegisterContainments(serializedNode, nodeId);
         RegisterReferences(serializedNode, nodeId);
         RegisterAnnotations(serializedNode, nodeId);
+        RegisterBaseNodes(serializedNode, nodeId);
     }
 
     private void DeserializeProperties(SerializedNode serializedNode, IWritableNode node)
@@ -92,4 +104,11 @@ public partial class Deserializer
         _containmentsByOwnerId[nodeId] = serializedNode
             .Containments;
     }
+
+    private void RegisterBaseNodes(SerializedNode serializedNode, NodeId nodeId)
+    {
+        if (serializedNode.DerivedFrom is { Length: > 0 } derivedFrom)
+            _baseNodesByDerivedId[nodeId] = derivedFrom;
+    }
+
 }

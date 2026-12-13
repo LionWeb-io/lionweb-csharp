@@ -152,6 +152,7 @@ public abstract partial class NodeBase
     {
         foreach (T n in list)
         {
+            AssertCompatibleDerivation(n, this);
             DetachChildInternal((INode)n);
             SetParentInternal((INode)n, this);
         }

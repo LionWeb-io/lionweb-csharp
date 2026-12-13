@@ -18,6 +18,7 @@
 namespace LionWeb.Core;
 
 using M1;
+using M1.Derived;
 using M2;
 using M3;
 using Notification;
@@ -213,6 +214,31 @@ public class UnsupportedNodeTypeException(object? node, string? paramName)
 /// <param name="message">Description of failed operation.</param>
 public class TreeShapeException(IReadableNode node, string message)
     : LionWebExceptionBase($"{node.GetId()}: {message}");
+
+/// <summary>
+/// Trying to mix different <see cref="IDerivation"/>s in one derived <see cref="IPartitionInstance"/>,
+/// or using the same derived <see cref="IReadableNode"/> with different <see cref="IDerivation"/>s.
+/// </summary>
+public class DerivationMismatchException : LionWebExceptionBase
+{
+    public DerivationMismatchException(IReadableNode derived, IDerivation derivation, IPartitionInstance partition, string? message = null)
+        : base($"derived node {derived.GetId()}: derivation {derivation} mismatches partition {partition.GetId()}'s derivation {partition.GetPartitionDerivation()}" +
+        (message != null ? $": {message}" : string.Empty))
+    {
+    }
+    
+    public DerivationMismatchException(IDerivedRelation derivedRelation, IDerivation conflictingDerivation, string? message = null)
+        : base($"derived node {derivedRelation.Derived.GetId()}: derivation {derivedRelation.Derivation} mismatches new derivation {conflictingDerivation}" +
+        (message != null ? $": {message}" : string.Empty))
+    {
+    }
+    
+    public DerivationMismatchException(IReadableNode derived, ITypedDerivation derivation, string? message = null)
+        : base($"derived node {derived.GetId()}: is not of derivation {derivation}'s type {derivation.Type}" +
+        (message != null ? $": {message}" : string.Empty))
+    {
+    }
+}
 
 /// <summary>
 /// Trying to use an unsupported version of LionWeb standard.

@@ -1,0 +1,52 @@
+= Derived Models
+
+We consider derived models / nodes / partitions to be an uncommon use case.
+Thus, it should be possible, but not interfere too much with common usage.
+
+== Node API
+All methods below maintain the bidirectional link between _base_ and _derived_ node.
+
+`IReadableNodeDerivedExtensions.GetBaseNodes()`::
+Returns all _base_ nodes of `this` as _derived_ node.
+
+`IReadableNodeDerivedExtensions.GetDerivedNodes()`::
+Returns all _derived_ nodes of `this` as _base_ node.
+We can supply an optional `IDerivation` parameter to limit the kind of derived nodes.
+
+`IWritableNode.AddDerived(IWritableNode derived, IDerivation derivation)`::
+Adds `derived` as _derived_ node to this _base_ node, with `derivation`.
+
+`IWritableNode.RemoveDerived(IWritableNode derived)`::
+Removes `derived` as _derived_ node from this _base_ node, if it exists.
+
+.Internal only
+`IReadableNode.GetDerivationRelations()`::
+All relations between this node and other _base_ or _derived_ nodes.
+
+`IReadableNode.GetDerivation()`::
+The `IDerivation` this node acts as _derived_ node for, if any.
+
+== Partition API
+
+`IPartitionInstance.GetPartitionDerivation()`::
+This partition's `IDerivation`, if any.
+
+`IPartitionInstance.SetPartitionDerivation(IDerivation derivation)`::
+Sets this partition's `IDerivation`.
+
+`IPartitionInstance.CollectDerivedPartitions()`::
+Collects all derived partitions of this partition.
+
+`IPartitionInstance.CollectBasePartitions()`::
+Collects all base partitions of this partition
+
+== Validations
+We try to have as little leeway with inconsistent / invalid derivation relations as possible,
+flagged by `DerivationMismatchException`.
+
+We check:
+
+* A _derived_ node can only serve for the same `IDerivation` as it's _derived_ partition;
+this also means a _derived_ node cannot serve under a partition that doesn't have an `IDerivation` yet.
+We check this _before_ adding or moving the _derived_ node into a non-matching partition.
+* A _derived_ node can only serve for the same `IDerivation` for all its _base_ nodes.

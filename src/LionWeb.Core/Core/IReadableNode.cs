@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core;
 
+using M1.Derived;
 using M3;
 using System.Diagnostics.CodeAnalysis;
 
@@ -70,6 +71,20 @@ public interface IReadableNode
     /// <seealso cref="CollectAllSetFeatures"/>
     public bool TryGet(Feature feature, [NotNullWhen(true)] out object? value);
 
+    #region Derived
+
+    /// <summary>
+    /// All relations between this node and other base or derived nodes.
+    /// </summary>
+    protected internal HashSet<IDerivedRelation> GetDerivationRelations();
+    
+    /// <summary>
+    /// The <see cref="IDerivation"/> this node acts as derived node for, if any.
+    /// </summary>
+    protected internal IDerivation? GetDerivation();
+
+    #endregion
+    
     #region raw api
 
     /// <summary>
