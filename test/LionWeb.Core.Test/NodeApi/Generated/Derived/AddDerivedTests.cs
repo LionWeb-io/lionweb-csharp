@@ -18,11 +18,78 @@
 namespace LionWeb.Core.Test.NodeApi.Generated.Derived;
 
 using Languages.Generated.V2024_1.TestLanguage;
+using M1;
 using M1.Derived;
 
 [TestClass]
 public class AddDerivedTests
 {
+    [TestMethod]
+    public void Annotation_AsBase()
+    {
+        // Arrange
+        var baseNode = new TestAnnotation("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition").WithAnnotation(baseNode);
+        
+        var derivedNode =  new LinkTestConcept("derivedNode");
+        IPartitionInstance derivedPartition = new TestPartition("derivedPartition") {Links = [derivedNode]};
+
+        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        
+        // Act
+        baseNode.AddDerived(derivedNode, new GenericDerivation("typesystem", "cs"));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNode, baseNode.GetDerivedNodes());
+        
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartition, basePartition.CollectDerivedPartitions());
+        
+        Assert.IsEmpty(derivedNode.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == baseNode, derivedNode.GetBaseNodes());
+        
+        Assert.IsEmpty(derivedPartition.GetBaseNodes());
+        Assert.IsEmpty(derivedPartition.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+    }
+    
+    [TestMethod]
+    public void Annotation_AsDerived()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") {Links = [baseNode]};
+        
+        var derivedNode =  new TestAnnotation("derivedNode");
+        IPartitionInstance derivedPartition = new TestPartition("derivedPartition").WithAnnotation(derivedNode);
+
+        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        
+        // Act
+        baseNode.AddDerived(derivedNode, new GenericDerivation("typesystem", "cs"));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNode, baseNode.GetDerivedNodes());
+        
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartition, basePartition.CollectDerivedPartitions());
+        
+        Assert.IsEmpty(derivedNode.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == baseNode, derivedNode.GetBaseNodes());
+        
+        Assert.IsEmpty(derivedPartition.GetBaseNodes());
+        Assert.IsEmpty(derivedPartition.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+    }
+    
     #region Floating
 
     [TestMethod]
@@ -41,6 +108,20 @@ public class AddDerivedTests
         
         Assert.IsEmpty(derivedNode.GetDerivedNodes());
         Assert.ContainsSingle(n => n == baseNode, derivedNode.GetBaseNodes());
+    }
+    
+    [TestMethod]
+    public void Floating_SelfDerived()
+    {
+        // Arrange
+        var selfNode = new LinkTestConcept("baseNode");
+        
+        // Act
+        selfNode.AddDerived(selfNode, new GenericDerivation("typesystem", "cs"));
+
+        // Assert
+        Assert.ContainsSingle(n => n == selfNode, selfNode.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == selfNode, selfNode.GetBaseNodes());
     }
     
     [TestMethod]
@@ -216,6 +297,104 @@ public class AddDerivedTests
         Assert.IsEmpty(derivedPartition.GetDerivedNodes());
         Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+    }
+
+    [TestMethod]
+    public void Partition_ContainingSelfDerived()
+    {
+        // Arrange
+        var selfNode =  new LinkTestConcept("derivedNode");
+        IPartitionInstance selfPartition = new TestPartition("derivedPartition") {Links = [selfNode]};
+
+        selfPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        
+        // Act
+        selfNode.AddDerived(selfNode, new GenericDerivation("typesystem", "cs"));
+
+        // Assert
+        Assert.ContainsSingle(n => n == selfNode, selfNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == selfNode, selfNode.GetDerivedNodes());
+        
+        Assert.IsEmpty(selfPartition.GetBaseNodes());
+        Assert.IsEmpty(selfPartition.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == selfPartition, selfPartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == selfPartition, selfPartition.CollectDerivedPartitions());
+    }
+
+    [TestMethod]
+    public void Partition_AsDerived()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") {Links = [baseNode]};
+        
+        IPartitionInstance derivedPartition = new TestPartition("derivedPartition");
+
+        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        
+        // Act
+        baseNode.AddDerived((TestPartition)derivedPartition, new GenericDerivation("typesystem", "cs"));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedPartition, baseNode.GetDerivedNodes());
+        
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartition, basePartition.CollectDerivedPartitions());
+        
+        Assert.ContainsSingle(n => n == baseNode, derivedPartition.GetBaseNodes());
+        Assert.IsEmpty(derivedPartition.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+    }
+
+    [TestMethod]
+    public void Partition_AsBase()
+    {
+        // Arrange
+        IPartitionInstance basePartition = new TestPartition("basePartition");
+        
+        var derivedNode =  new LinkTestConcept("derivedNode");
+        IPartitionInstance derivedPartition = new TestPartition("derivedPartition") {Links = [derivedNode]};
+
+        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        
+        // Act
+        ((TestPartition)basePartition).AddDerived(derivedNode, new GenericDerivation("typesystem", "cs"));
+
+        // Assert
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNode, basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartition, basePartition.CollectDerivedPartitions());
+        
+        Assert.IsEmpty(derivedNode.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedNode.GetBaseNodes());
+        
+        Assert.IsEmpty(derivedPartition.GetBaseNodes());
+        Assert.IsEmpty(derivedPartition.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+    }
+
+    [TestMethod]
+    public void Partition_AsSelfDerived()
+    {
+        // Arrange
+        IPartitionInstance selfPartition = new TestPartition("derivedPartition");
+
+        selfPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        
+        // Act
+        ((TestPartition)selfPartition).AddDerived((TestPartition)selfPartition, new GenericDerivation("typesystem", "cs"));
+
+        // Assert
+        Assert.ContainsSingle(n => n == selfPartition, selfPartition.GetDerivedNodes());
+        Assert.ContainsSingle(n => n.Derived == selfPartition, selfPartition.CollectDerivedPartitions());
+        Assert.ContainsSingle(n => n == selfPartition, selfPartition.GetBaseNodes());
+        Assert.ContainsSingle(n => n == selfPartition, selfPartition.CollectBasePartitions());
     }
 
     [TestMethod]
