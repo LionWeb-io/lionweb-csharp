@@ -1,4 +1,4 @@
-﻿// Copyright 2024 TRUMPF Laser SE and other contributors
+// Copyright 2024 TRUMPF Laser SE and other contributors
 // 
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -17,41 +17,47 @@
 
 namespace LionWeb.Core.Test.NodeApi.Dynamic.Annotation;
 
+
 [TestClass]
-public class NullTests : DynamicNodeTestsBase
+public class NullTests : DynamicTestLanguageTestsBase
 {
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Annotation.NullTests_Shapes.Null"/>
     [TestMethod]
     public void Null()
     {
-        var parent = newLine("g");
+        var parent = newLinkTestConcept("g");
         Assert.ThrowsExactly<InvalidValueException>(() => parent.AddAnnotations(null));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Annotation.NullTests_Shapes.Reflective"/>
     [TestMethod]
     public void Reflective()
     {
-        var parent = newLine("g");
+        var parent = newLinkTestConcept("g");
         Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(null, null));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Annotation.NullTests_Shapes.Insert_Empty"/>
     [TestMethod]
     public void Insert_Empty()
     {
-        var parent = newLine("g");
+        var parent = newLinkTestConcept("g");
         Assert.ThrowsExactly<InvalidValueException>(() => parent.InsertAnnotations(0, null));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Annotation.NullTests_Shapes.Insert_Empty_OutOfBounds"/>
     [TestMethod]
     public void Insert_Empty_OutOfBounds()
     {
-        var parent = newLine("g");
+        var parent = newLinkTestConcept("g");
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => parent.InsertAnnotations(1, null));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Annotation.NullTests_Shapes.Remove_Empty"/>
     [TestMethod]
     public void Remove_Empty()
     {
-        var parent = newLine("g");
+        var parent = newLinkTestConcept("g");
         Assert.ThrowsExactly<InvalidValueException>(() => parent.RemoveAnnotations(null));
     }
 }

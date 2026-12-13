@@ -1,4 +1,4 @@
-﻿// Copyright 2024 TRUMPF Laser SE and other contributors
+// Copyright 2024 TRUMPF Laser SE and other contributors
 // 
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -18,72 +18,97 @@
 namespace LionWeb.Core.Test.NodeApi.Dynamic.Property;
 
 [TestClass]
-public class StringOptionalTests : DynamicNodeTestsBase
+public class StringOptionalTests : DynamicTestLanguageTestsBase
 {
     #region Single
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.StringOptionalTests_Shapes.Reflective"/>
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.StringOptionalTests_Shapes.Get_Reflective"/>
+    [TestMethod]
+    public void Property()
+    {
+        var parent = newDataTypeTestConcept("od");
+        var value = "Hi";
+        parent.Set(DataTypeTestConcept_stringValue_0_1, value);
+        Assert.AreEqual("Hi", parent.Get(DataTypeTestConcept_stringValue_0_1));
+    }
+
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.StringOptionalTests_Shapes.Bye_Reflective"/>
     [TestMethod]
     public void Reflective()
     {
-        var parent = newDocumentation("od");
+        var parent = newDataTypeTestConcept("od");
         var value = "Hi";
-        parent.Set(Documentation_text, value);
-        Assert.AreEqual("Hi", parent.Get(Documentation_text));
+        parent.Set(DataTypeTestConcept_stringValue_0_1, value);
+        Assert.AreEqual("Hi", parent.Get(DataTypeTestConcept_stringValue_0_1));
     }
 
-    [TestMethod]
-    public void Get_Reflective()
-    {
-        var parent = newDocumentation("od");
-        parent.Set(Documentation_text, "Hi");
-        Assert.AreEqual("Hi", parent.Get(Documentation_text));
-    }
-
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.StringOptionalTests_Shapes.Bye_Reflective"/>
     [TestMethod]
     public void Bye_Reflective()
     {
-        var parent = newDocumentation("od");
+        var parent = newDataTypeTestConcept("od");
         var value = "Bye";
-        parent.Set(Documentation_text, value);
-        Assert.AreEqual("Bye", parent.Get(Documentation_text));
+        parent.Set(DataTypeTestConcept_stringValue_0_1, value);
+        Assert.AreEqual("Bye", parent.Get(DataTypeTestConcept_stringValue_0_1));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.StringOptionalTests_Shapes.Boolean_Reflective"/>
     [TestMethod]
     public void Boolean_Reflective()
     {
-        var parent = newDocumentation("od");
+        var parent = newDataTypeTestConcept("od");
         var value = true;
-        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(Documentation_text, value));
-        Assert.AreEqual(null, parent.Get(Documentation_text));
+        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(DataTypeTestConcept_stringValue_0_1, value));
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_stringValue_0_1));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.StringOptionalTests_Shapes.Integer_Reflective"/>
     [TestMethod]
     public void Integer_Reflective()
     {
-        var parent = newDocumentation("od");
+        var parent = newDataTypeTestConcept("od");
         var value = 10;
-        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(Documentation_text, value));
-        Assert.AreEqual(null, parent.Get(Documentation_text));
+        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(DataTypeTestConcept_stringValue_0_1, value));
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_stringValue_0_1));
+    }
+
+    [TestMethod]
+    public void TryGet()
+    {
+        var parent = newDataTypeTestConcept("myId");
+        parent.Set(DataTypeTestConcept_stringValue_0_1, "Hi");
+        Assert.IsTrue(parent.TryGet(DataTypeTestConcept_stringValue_0_1, out var o));
+        Assert.AreEqual("Hi", o);
     }
 
     #endregion
 
     #region Null
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.StringOptionalTests_Shapes.Null_Reflective"/>
     [TestMethod]
-    public void Null_Reflective()
+    public void Null()
     {
-        var parent = newDocumentation("od");
+        var parent = newDataTypeTestConcept("od");
         object value = null;
-        parent.Set(Documentation_text, null);
-        Assert.AreEqual(null, parent.Get(Documentation_text));
+        parent.Set(DataTypeTestConcept_stringValue_0_1, (string?)value);
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_stringValue_0_1));
+    }
+
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.StringOptionalTests_Shapes.Null_Get_Reflective"/>
+    [TestMethod]
+    public void Null_Get()
+    {
+        var parent = newDataTypeTestConcept("od");
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_stringValue_0_1));
     }
 
     [TestMethod]
-    public void Null_Get_Reflective()
+    public void Null_TryGet()
     {
-        var parent = newDocumentation("od");
-        Assert.AreEqual(null, parent.Get(Documentation_text));
+        var parent = newDataTypeTestConcept("od");
+        Assert.IsFalse(parent.TryGet(DataTypeTestConcept_stringValue_0_1, out _));
     }
 
     #endregion

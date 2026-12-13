@@ -1,4 +1,4 @@
-﻿// Copyright 2024 TRUMPF Laser SE and other contributors
+// Copyright 2024 TRUMPF Laser SE and other contributors
 // 
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -18,106 +18,127 @@
 namespace LionWeb.Core.Test.NodeApi.Dynamic.Property;
 
 [TestClass]
-public class EnumOptionalTests : DynamicNodeTestsBase
+public class EnumOptionalTests : DynamicTestLanguageTestsBase
 {
     #region Single
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.Reflective"/>
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.Get_Reflective"/>
     [TestMethod]
-    public void Reflective()
+    public void Property()
     {
-        var parent = newMaterialGroup("od");
-        var value = MatterState_Liquid;
-        parent.Set(MaterialGroup_matterState, value);
-        Assert.AreEqual(MatterState_Liquid, parent.Get(MaterialGroup_matterState));
+        var parent = newDataTypeTestConcept("od");
+        var value = TestEnumeration_literal1;
+        parent.Set(DataTypeTestConcept_enumValue_0_1, value);
+        Assert.AreEqual(TestEnumeration_literal1, parent.Get(DataTypeTestConcept_enumValue_0_1));
     }
 
-    [TestMethod]
-    public void Get_Reflective()
-    {
-        var parent = newMaterialGroup("od");
-        parent.Set(MaterialGroup_matterState, MatterState_Liquid);
-        Assert.AreEqual(MatterState_Liquid, parent.Get(MaterialGroup_matterState));
-    }
-
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.Gas_Reflective"/>
     [TestMethod]
     public void Gas_Reflective()
     {
-        var parent = newMaterialGroup("od");
-        var value = MatterState_Gas;
-        parent.Set(MaterialGroup_matterState, value);
-        Assert.AreEqual(MatterState_Gas, parent.Get(MaterialGroup_matterState));
+        var parent = newDataTypeTestConcept("od");
+        var value = TestEnumeration_literal2;
+        parent.Set(DataTypeTestConcept_enumValue_0_1, value);
+        Assert.AreEqual(TestEnumeration_literal2, parent.Get(DataTypeTestConcept_enumValue_0_1));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.Boolean_Reflective"/>
     [TestMethod]
     public void Boolean_Reflective()
     {
-        var parent = newMaterialGroup("od");
+        var parent = newDataTypeTestConcept("od");
         var value = true;
-        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(MaterialGroup_matterState, value));
-        Assert.AreEqual(null, parent.Get(MaterialGroup_matterState));
+        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(DataTypeTestConcept_enumValue_0_1, value));
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_enumValue_0_1));
     }
 
-    private enum TestEnum
+    private enum OtherEnum
     {
         a,
-        solid,
-        gas
+        literal1,
+        literal2
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.OtherEnum_Reflective"/>
     [TestMethod]
     public void OtherEnum_Reflective()
     {
-        var parent = newMaterialGroup("od");
-        var value = TestEnum.a;
-        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(MaterialGroup_matterState, value));
-        Assert.AreEqual(null, parent.Get(MaterialGroup_matterState));
+
+        var parent = newDataTypeTestConcept("od");
+        var value = OtherEnum.a;
+        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(DataTypeTestConcept_enumValue_0_1, value));
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_enumValue_0_1));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.SimilarEnum_Reflective"/>
     [TestMethod]
     public void SimilarEnum_Reflective()
     {
-        var parent = newMaterialGroup("od");
-        var value = TestEnum.solid;
-        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(MaterialGroup_matterState, value));
-        Assert.AreEqual(null, parent.Get(MaterialGroup_matterState));
+
+        var parent = newDataTypeTestConcept("od");
+        var value = OtherEnum.literal1;
+        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(DataTypeTestConcept_enumValue_0_1, value));
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_enumValue_0_1));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.VerySimilarEnum_Reflective"/>
     [TestMethod]
     public void VerySimilarEnum_Reflective()
     {
-        var parent = newMaterialGroup("od");
-        var value = TestEnum.gas;
-        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(MaterialGroup_matterState, value));
-        Assert.AreEqual(null, parent.Get(MaterialGroup_matterState));
+
+        var parent = newDataTypeTestConcept("od");
+        var value = OtherEnum.literal2;
+        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(DataTypeTestConcept_enumValue_0_1, value));
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_enumValue_0_1));
     }
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.Integer_Reflective"/>
     [TestMethod]
     public void Integer_Reflective()
     {
-        var parent = newMaterialGroup("od");
+        var parent = newDataTypeTestConcept("od");
         var value = 10;
-        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(MaterialGroup_matterState, value));
-        Assert.AreEqual(null, parent.Get(MaterialGroup_matterState));
+        Assert.ThrowsExactly<InvalidValueException>(() => parent.Set(DataTypeTestConcept_enumValue_0_1, value));
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_enumValue_0_1));
+    }
+
+    [TestMethod]
+    public void TryGet()
+    {
+        var parent = newDataTypeTestConcept("myId");
+        parent.Set(DataTypeTestConcept_enumValue_0_1, TestEnumeration_literal1);
+        Assert.IsTrue(parent.TryGet(DataTypeTestConcept_enumValue_0_1, out var o));
+        Assert.AreEqual(TestEnumeration_literal1, o);
     }
 
     #endregion
 
     #region Null
 
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.Null_Reflective"/>
     [TestMethod]
-    public void Null_Reflective()
+    public void Null()
     {
-        var parent = newMaterialGroup("od");
+        var parent = newDataTypeTestConcept("od");
         object value = null;
-        parent.Set(MaterialGroup_matterState, null);
-        Assert.AreEqual(null, parent.Get(MaterialGroup_matterState));
+        parent.Set(DataTypeTestConcept_enumValue_0_1, (Enum?)value);
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_enumValue_0_1));
+    }
+
+    /// <seealso cref="LionWeb.Core.Test.NodeApi.Dynamic.Property.EnumOptionalTests_Shapes.Null_Get_Reflective"/>
+    [TestMethod]
+    public void Null_Get()
+    {
+        var parent = newDataTypeTestConcept("od");
+        Assert.AreEqual(null, parent.Get(DataTypeTestConcept_enumValue_0_1));
     }
 
     [TestMethod]
-    public void Null_Get_Reflective()
+    public void Null_TryGet()
     {
-        var parent = newMaterialGroup("od");
-        Assert.AreEqual(null, parent.Get(MaterialGroup_matterState));
+        var parent = newDataTypeTestConcept("od");
+        Assert.IsFalse(parent.TryGet(DataTypeTestConcept_enumValue_0_1, out _));
     }
 
     #endregion

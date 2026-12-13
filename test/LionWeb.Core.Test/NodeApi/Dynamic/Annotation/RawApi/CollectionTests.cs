@@ -1,0 +1,157 @@
+// Copyright 2024 TRUMPF Laser SE and other contributors
+// 
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+// 
+//     http://www.apache.org/licenses/LICENSE-2.0
+// 
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+// 
+// SPDX-FileCopyrightText: 2024 TRUMPF Laser SE and other contributors
+// SPDX-License-Identifier: Apache-2.0
+
+namespace LionWeb.Core.Test.NodeApi.Dynamic.Annotation.RawApi;
+
+
+[TestClass]
+public class CollectionTests : DynamicTestLanguageTestsBase
+{
+    #region EmptyCollection
+
+    [TestMethod]
+    public void EmptyList()
+    {
+        var parent = newLinkTestConcept("g");
+        var values = new List<IAnnotationInstance>();
+        Assert.IsFalse(parent.AddAnnotationsRaw(null));
+        Assert.IsEmpty(parent.GetAnnotations());
+    }
+
+
+    [TestMethod]
+    public void Insert_EmptyList()
+    {
+        var parent = newLinkTestConcept("g");
+        var values = new List<IAnnotationInstance>();
+        Assert.IsFalse(parent.InsertAnnotationsRaw(0, null));
+        Assert.IsEmpty(parent.GetAnnotations());
+    }
+
+    [TestMethod]
+    public void Remove_EmptyList()
+    {
+        var parent = newLinkTestConcept("g");
+        var values = new HashSet<IAnnotationInstance>();
+        Assert.IsFalse(parent.RemoveAnnotationsRaw(null));
+        Assert.IsEmpty(parent.GetAnnotations());
+    }
+
+    #endregion
+
+    #region SingleCollection
+
+    [TestMethod]
+    public void SingleList()
+    {
+        var parent = newLinkTestConcept("g");
+        var value = newTestAnnotation("s");
+        var values = new List<IAnnotationInstance> { value };
+        Assert.IsTrue(parent.AddAnnotationsRaw(value));
+        Assert.AreSame(parent, value.GetParent());
+        Assert.IsTrue(parent.GetAnnotations().Contains(value));
+    }
+
+    [TestMethod]
+    public void Insert_SingleList()
+    {
+        var parent = newLinkTestConcept("g");
+        var value = newTestAnnotation("s");
+        var values = new List<IAnnotationInstance> { value };
+        Assert.IsTrue(parent.InsertAnnotationsRaw(0, value));
+        Assert.AreSame(parent, value.GetParent());
+        Assert.IsTrue(parent.GetAnnotations().Contains(value));
+    }
+
+    #region Remove
+
+    [TestMethod]
+    public void SingleList_Remove_Empty()
+    {
+        var parent = newLinkTestConcept("g");
+        var annotation = newTestAnnotation("myId");
+        var values = new HashSet<IAnnotationInstance> { annotation };
+        Assert.IsFalse(parent.RemoveAnnotationsRaw(annotation));
+        Assert.IsNull(annotation.GetParent());
+        Assert.IsFalse(parent.GetAnnotations().Contains(annotation));
+    }
+
+    [TestMethod]
+    public void SingleList_Remove_Only()
+    {
+        var annotation = newTestAnnotation("myId");
+        var parent = newLinkTestConcept("g");
+        Assert.IsTrue(parent.AddAnnotationsRaw(annotation));
+        var values = new HashSet<IAnnotationInstance> { annotation };
+        Assert.IsTrue(parent.RemoveAnnotationsRaw(annotation));
+        Assert.IsNull(annotation.GetParent());
+        CollectionAssert.AreEqual(new List<IAnnotationInstance> { }, parent.GetAnnotations().ToList());
+    }
+
+    [TestMethod]
+    public void SingleList_Remove_First()
+    {
+        var otherAnnotation = newTestAnnotation("cId");
+        var annotation = newTestAnnotation("myId");
+        var parent = newLinkTestConcept("g");
+        Assert.IsTrue(parent.AddAnnotationsRaw(annotation));
+        Assert.IsTrue(parent.AddAnnotationsRaw(otherAnnotation));
+        var values = new HashSet<IAnnotationInstance> { annotation };
+        Assert.IsTrue(parent.RemoveAnnotationsRaw(annotation));
+        Assert.AreSame(parent, otherAnnotation.GetParent());
+        Assert.IsNull(annotation.GetParent());
+        CollectionAssert.AreEqual(new List<IAnnotationInstance> { otherAnnotation }, parent.GetAnnotations().ToList());
+    }
+
+    [TestMethod]
+    public void SingleList_Remove_Last()
+    {
+        var otherAnnotation = newTestAnnotation("cId");
+        var annotation = newTestAnnotation("myId");
+        var parent = newLinkTestConcept("g");
+        Assert.IsTrue(parent.AddAnnotationsRaw(otherAnnotation));
+        Assert.IsTrue(parent.AddAnnotationsRaw(annotation));
+        var values = new HashSet<IAnnotationInstance> { annotation };
+        Assert.IsTrue(parent.RemoveAnnotationsRaw(annotation));
+        Assert.AreSame(parent, otherAnnotation.GetParent());
+        Assert.IsNull(annotation.GetParent());
+        CollectionAssert.AreEqual(new List<IAnnotationInstance> { otherAnnotation }, parent.GetAnnotations().ToList());
+    }
+
+    [TestMethod]
+    public void SingleList_Remove_Between()
+    {
+        var otherAnnotationA = newTestAnnotation("cIdA");
+        var otherAnnotationB = newTestAnnotation("cIdB");
+        var annotation = newTestAnnotation("myId");
+        var parent = newLinkTestConcept("g");
+        Assert.IsTrue(parent.AddAnnotationsRaw(otherAnnotationA));
+        Assert.IsTrue(parent.AddAnnotationsRaw(annotation));
+        Assert.IsTrue(parent.AddAnnotationsRaw(otherAnnotationB));
+        var values = new HashSet<IAnnotationInstance> { annotation };
+        Assert.IsTrue(parent.RemoveAnnotationsRaw(annotation));
+        Assert.AreSame(parent, otherAnnotationA.GetParent());
+        Assert.AreSame(parent, otherAnnotationB.GetParent());
+        Assert.IsNull(annotation.GetParent());
+        CollectionAssert.AreEqual(new List<IAnnotationInstance> { otherAnnotationA, otherAnnotationB },
+            parent.GetAnnotations().ToList());
+    }
+
+    #endregion
+
+    #endregion
+}
