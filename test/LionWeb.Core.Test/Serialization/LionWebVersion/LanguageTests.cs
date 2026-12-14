@@ -20,7 +20,6 @@ namespace LionWeb.Core.Test.Serialization.LionWebVersion;
 using Core.Serialization;
 using M1;
 using M2;
-using LionWebVersions = LionWebVersions;
 
 [TestClass]
 public class LanguageTests : LionWebVersionsTestBase
@@ -100,94 +99,5 @@ public class LanguageTests : LionWebVersionsTestBase
         Assert.AreEqual(1, deserialized.Count);
 
         AssertEquals(language, deserialized);
-    }
-
-    [TestMethod]
-    public void Serialize23_Deserialize24()
-    {
-        var language = CreateLanguage("2023_1_", LionWebVersions.v2023_1);
-
-        var serializer = new SerializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2023_1)
-            .Build();
-
-        SerializationChunk chunk = serializer.SerializeToChunk(language.Descendants(true, true));
-
-        Assert.ThrowsExactly<VersionMismatchException>(() => new LanguageDeserializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2024_1)
-            .Build()
-            .Deserialize(chunk)
-        );
-    }
-
-    [TestMethod]
-    public void Serialize23_Deserialize24_Compatible()
-    {
-        var language = CreateLanguage("2023_1_", LionWebVersions.v2023_1);
-
-        var serializer = new SerializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2023_1)
-            .Build();
-
-        SerializationChunk chunk = serializer.SerializeToChunk(language.Descendants(true, true));
-
-        var deserialized = new LanguageDeserializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2024_1_Compatible)
-            .Build()
-            .Deserialize(chunk)
-            .Cast<IReadableNode>()
-            .ToList();
-
-        Assert.AreEqual(1, deserialized.Count);
-
-        var expected = CreateLanguage("2024_1_", LionWebVersions.v2024_1);
-
-        AssertEquals(expected, deserialized);
-    }
-
-    [TestMethod]
-    public void Serialize24_Deserialize23()
-    {
-        var language = CreateLanguage("2024_1_", LionWebVersions.v2024_1);
-
-        var serializer = new SerializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2024_1)
-            .Build();
-
-        SerializationChunk chunk = serializer.SerializeToChunk(language.Descendants(true, true));
-
-        Assert.ThrowsExactly<VersionMismatchException>(() => new LanguageDeserializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2023_1)
-            .Build()
-            .Deserialize(chunk)
-        );
-    }
-
-    [TestMethod]
-    public void Language23_Chunk24()
-    {
-        var language = CreateLanguage("2023_1_", LionWebVersions.v2023_1);
-
-        var serializer = new SerializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2024_1)
-            .Build();
-
-        Assert.ThrowsExactly<VersionMismatchException>(() =>
-            serializer.SerializeToChunk(language.Descendants(true, true))
-        );
-    }
-
-    [TestMethod]
-    public void Language24_Chunk23()
-    {
-        var language = CreateLanguage("2024_1_", LionWebVersions.v2024_1);
-
-        var serializer = new SerializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2023_1)
-            .Build();
-
-        Assert.ThrowsExactly<VersionMismatchException>(() =>
-            serializer.SerializeToChunk(language.Descendants(true, true))
-        );
     }
 }

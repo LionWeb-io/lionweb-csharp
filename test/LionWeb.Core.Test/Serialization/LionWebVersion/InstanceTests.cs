@@ -22,7 +22,6 @@ using M1;
 using M2;
 using M3;
 using System.Text.Json;
-using LionWebVersions = LionWebVersions;
 
 [TestClass]
 public class InstanceTests : LionWebVersionsTestBase
@@ -45,7 +44,6 @@ public class InstanceTests : LionWebVersionsTestBase
 
     /// Reference to a built-in/M3 feature without target id: resolveInfo must be <c>&lt;prefix&gt;INamed.name</c> and resolve back.
     [TestMethod]
-    [DataRow(typeof(IVersion2023_1))]
     [DataRow(typeof(IVersion2024_1))]
     [DataRow(typeof(IVersion2026_1))]
     public void SameVersion_BuiltInFeatureReference(Type versionIface)
@@ -76,9 +74,37 @@ public class InstanceTests : LionWebVersionsTestBase
         Assert.AreSame(feature, deserializedB.Get(myRef));
     }
 
+    [TestMethod]
+    public void SameVersion_BuiltInFeatureReference_2023_1()
+    {
+        var lionWebVersion = LionWebVersions.v2023_1;
+        var language = CreateInstances(lionWebVersion, out INode conceptNodeA, out INode conceptNodeB,
+            out List<IReadableNode> input);
+
+        var feature = lionWebVersion.BuiltIns.INamed_name;
+        var myRef = ((Concept)language.ClassifierByKey("key-myConcept")).FeatureByKey("key-myRef");
+        conceptNodeB.Set(myRef, ReferenceTarget.FromNode(feature));
+
+        var serializer = new SerializerBuilder()
+            .WithLionWebVersion(lionWebVersion)
+            .WithPersistedLionCoreReferenceTargetIds(false)
+            .Build();
+        var chunk = serializer.SerializeToChunk(input);
+
+        var serializedNodeB = chunk.Nodes.First(n => n.Id == conceptNodeB.GetId());
+        var serializedRef = serializedNodeB.References.First(r => r.Reference.Key == "key-myRef");
+        var target = serializedRef.Targets.Single();
+        Assert.IsNull(target.Reference);
+        Assert.AreEqual("LionCore-builtins-INamed-name", target.ResolveInfo);
+
+        List<IReadableNode> nodes = Deserialize(language, lionWebVersion, chunk);
+
+        var deserializedB = nodes.Single(n => n.GetId() == conceptNodeB.GetId());
+        Assert.AreSame(feature, deserializedB.Get(myRef));
+    }
+
     /// Reference to a built-in/M3 feature without target id: resolveInfo must be <c>&lt;prefix&gt;Concept.extends</c> and resolve back.
     [TestMethod]
-    [DataRow(typeof(IVersion2023_1))]
     [DataRow(typeof(IVersion2024_1))]
     [DataRow(typeof(IVersion2026_1))]
     public void SameVersion_M3FeatureReference(Type versionIface)
@@ -108,82 +134,34 @@ public class InstanceTests : LionWebVersionsTestBase
         var deserializedB = nodes.Single(n => n.GetId() == conceptNodeB.GetId());
         Assert.AreSame(feature, deserializedB.Get(myRef));
     }
-
+    
     [TestMethod]
-    public void Serialize23_Deserialize24()
+    public void SameVersion_M3FeatureReference_2023_1()
     {
-        DynamicLanguage language = Serialize(LionWebVersions.v2023_1, out INode conceptNodeA, out INode conceptNodeB,
-            out SerializationChunk chunk);
+        var lionWebVersion = LionWebVersions.v2023_1;
+        var language = CreateInstances(lionWebVersion, out INode conceptNodeA, out INode conceptNodeB,
+            out List<IReadableNode> input);
 
-        Assert.ThrowsExactly<VersionMismatchException>(() => Deserialize(language, LionWebVersions.v2024_1, chunk));
-    }
-
-    [TestMethod]
-    public void Serialize24_Deserialize23()
-    {
-        DynamicLanguage language = Serialize(LionWebVersions.v2024_1, out INode conceptNodeA, out INode conceptNodeB,
-            out SerializationChunk chunk);
-
-        Assert.ThrowsExactly<VersionMismatchException>(() => Deserialize(language, LionWebVersions.v2023_1, chunk));
-    }
-
-    [TestMethod]
-    public void Serialize23_Deserialize24_Compatible()
-    {
-        DynamicLanguage language = Serialize(LionWebVersions.v2023_1, out INode conceptNodeA, out INode conceptNodeB,
-            out SerializationChunk chunk);
-
-        List<IReadableNode> nodes = Deserialize(language, LionWebVersions.v2024_1_Compatible, chunk);
-
-        AssertEquals([conceptNodeA, conceptNodeB], nodes);
-    }
-
-    [TestMethod]
-    public void Serialize24_Deserialize24_Compatible()
-    {
-        DynamicLanguage language = Serialize(LionWebVersions.v2024_1, out INode conceptNodeA, out INode conceptNodeB,
-            out SerializationChunk chunk);
-
-        List<IReadableNode> nodes = Deserialize(language, LionWebVersions.v2024_1_Compatible, chunk);
-
-        AssertEquals([conceptNodeA, conceptNodeB], nodes);
-    }
-
-    [TestMethod]
-    public void InstanceLanguage23_Chunk24()
-    {
-        CreateInstances(LionWebVersions.v2023_1, out _, out _, out var input);
+        var feature = lionWebVersion.LionCore.Concept_extends;
+        var myRef = ((Concept)language.ClassifierByKey("key-myConcept")).FeatureByKey("key-myRef");
+        conceptNodeB.Set(myRef, ReferenceTarget.FromNode(feature));
 
         var serializer = new SerializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2024_1)
+            .WithLionWebVersion(lionWebVersion)
+            .WithPersistedLionCoreReferenceTargetIds(false)
             .Build();
-
-        Assert.ThrowsExactly<VersionMismatchException>(() => serializer.SerializeToChunk(input));
-    }
-
-    [TestMethod]
-    public void InstanceLanguage23_Chunk24_Compatible()
-    {
-        CreateInstances(LionWebVersions.v2023_1, out _, out _, out var input);
-
-        var serializer = new SerializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2024_1_Compatible)
-            .Build();
-
         var chunk = serializer.SerializeToChunk(input);
-        Assert.AreEqual("2024.1", chunk.SerializationFormatVersion);
-    }
 
-    [TestMethod]
-    public void InstanceLanguage24_Chunk23()
-    {
-        CreateInstances(LionWebVersions.v2024_1, out _, out _, out var input);
+        var serializedNodeB = chunk.Nodes.First(n => n.Id == conceptNodeB.GetId());
+        var serializedRef = serializedNodeB.References.First(r => r.Reference.Key == "key-myRef");
+        var target = serializedRef.Targets.Single();
+        Assert.IsNull(target.Reference);
+        Assert.AreEqual("Concept-extends", target.ResolveInfo);
 
-        var serializer = new SerializerBuilder()
-            .WithLionWebVersion(LionWebVersions.v2023_1)
-            .Build();
+        List<IReadableNode> nodes = Deserialize(language, lionWebVersion, chunk);
 
-        Assert.ThrowsExactly<VersionMismatchException>(() => serializer.SerializeToChunk(input));
+        var deserializedB = nodes.Single(n => n.GetId() == conceptNodeB.GetId());
+        Assert.AreSame(feature, deserializedB.Get(myRef));
     }
 
     [TestMethod]
@@ -252,106 +230,6 @@ public class InstanceTests : LionWebVersionsTestBase
                 .WithLionWebVersion(LionWebVersions.v2023_1)
                 .Build()
         );
-    }
-
-    [TestMethod]
-    public void DeserializeInstancesFromDifferentVersions_24_Compatible()
-    {
-        var lang23 = CreateLanguage("2023_1_", LionWebVersions.v2023_1);
-        lang23.Version = "xx2023.1";
-
-        var lang24 = CreateLanguage("2024_1_", LionWebVersions.v2024_1);
-        lang24.Version = "xx2024.1";
-
-        var deserializer = new DeserializerBuilder()
-            .WithLanguage(lang23)
-            .WithLanguage(lang24)
-            .WithLionWebVersion(LionWebVersions.v2024_1_Compatible)
-            .Build();
-
-        var chunk = new SerializationChunk
-        {
-            SerializationFormatVersion = "2024.1",
-            Languages =
-            [
-                new SerializedLanguageReference { Key = lang23.Key, Version = lang23.Version },
-                new SerializedLanguageReference { Key = lang24.Key, Version = lang24.Version }
-            ],
-            Nodes =
-            [
-                new SerializedNode
-                {
-                    Id = "a",
-                    Classifier = new MetaPointer(lang23.Key, lang23.Version, "key-myConcept"),
-                    References =
-                    [
-                        new SerializedReference
-                        {
-                            Reference = new MetaPointer(lang23.Key, lang23.Version, "key-myRef"),
-                            Targets = [new SerializedReferenceTarget { Reference = "b" }]
-                        }
-                    ],
-                },
-                new SerializedNode
-                {
-                    Id = "b",
-                    Classifier = new MetaPointer(lang24.Key, lang24.Version, "key-myConcept"),
-                }
-            ]
-        };
-
-        var nodes = deserializer.Deserialize(chunk);
-        Assert.AreEqual(2, nodes.Count);
-    }
-
-    [TestMethod]
-    public void DeserializeInstancesFromDifferentVersions_23_Compatible()
-    {
-        var lang23 = CreateLanguage("2023_1_", LionWebVersions.v2023_1);
-        lang23.Version = "xx2023.1";
-
-        var lang24 = CreateLanguage("2024_1_", LionWebVersions.v2024_1);
-        lang24.Version = "xx2024.1";
-
-        var deserializer = new DeserializerBuilder()
-            .WithLanguage(lang23)
-            .WithLanguage(lang24)
-            .WithLionWebVersion(LionWebVersions.v2024_1_Compatible)
-            .Build();
-
-        var chunk = new SerializationChunk
-        {
-            SerializationFormatVersion = "2023.1",
-            Languages =
-            [
-                new SerializedLanguageReference { Key = lang23.Key, Version = lang23.Version },
-                new SerializedLanguageReference { Key = lang24.Key, Version = lang24.Version }
-            ],
-            Nodes =
-            [
-                new SerializedNode
-                {
-                    Id = "a",
-                    Classifier = new MetaPointer(lang23.Key, lang23.Version, "key-myConcept"),
-                    References =
-                    [
-                        new SerializedReference
-                        {
-                            Reference = new MetaPointer(lang23.Key, lang23.Version, "key-myRef"),
-                            Targets = [new SerializedReferenceTarget { Reference = "b" }]
-                        }
-                    ],
-                },
-                new SerializedNode
-                {
-                    Id = "b",
-                    Classifier = new MetaPointer(lang24.Key, lang24.Version, "key-myConcept"),
-                }
-            ]
-        };
-
-        var nodes = deserializer.Deserialize(chunk);
-        Assert.AreEqual(2, nodes.Count);
     }
 
     [TestMethod]

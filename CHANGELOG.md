@@ -13,6 +13,7 @@ and this project adheres _loosely_ to [Semantic Versioning](https://semver.org/s
 * `LenientNode` didn't handle empty string properties correctly.
 * `Comparer` now handles arbitrary property types.
 * `LanguageDeserializer` now detects duplicate node ids in annotations.
+* Fixes for edge cases in (de)serializing references to predefined language elements.
 ### Changed
 * Renamed delta command `MoveChildFromOtherContainment` -> `MoveChildFromContainmentInOtherParent`.
 * Renamed delta event `ChildMovedFromOtherContainment` -> `ChildMovedFromContainmentInOtherParent`

@@ -350,17 +350,17 @@ public class Serializer : ISerializer
 
         var referenceTarget = PersistLionCoreReferenceTargetIds ? target.TargetId : null;
 
-        return hostingLanguage.Key switch
+        return (target.Target, hostingLanguage.Key) switch
         {
-            ILionCoreLanguage.LanguageKey => new SerializedReferenceTarget
+            (IKeyed keyed, ILionCoreLanguage.LanguageKey) => new SerializedReferenceTarget
             {
                 Reference = referenceTarget,
-                ResolveInfo = ConcatResolveInfo(target.Target, ILionCoreLanguage.ResolveInfoPrefix)
+                ResolveInfo = _versionSpecifics.ConcatPredefinedResolveInfo(keyed, ILionCoreLanguage.ResolveInfoPrefix)
             },
-            IBuiltInsLanguage.LanguageKey => new SerializedReferenceTarget
+            (IKeyed keyed, IBuiltInsLanguage.LanguageKey) => new SerializedReferenceTarget
             {
                 Reference = referenceTarget,
-                ResolveInfo = ConcatResolveInfo(target.Target, IBuiltInsLanguage.ResolveInfoPrefix)
+                ResolveInfo = _versionSpecifics.ConcatPredefinedResolveInfo(keyed, IBuiltInsLanguage.ResolveInfoPrefix)
             },
             _ => new SerializedReferenceTarget
             {
@@ -368,13 +368,6 @@ public class Serializer : ISerializer
             }
         };
     }
-
-    private static ResolveInfo ConcatResolveInfo(IReadableNode target, string prefix) =>
-        prefix + target switch
-        {
-            Feature f => f.GetFeatureClassifier().Name + ".",
-            _ => SerializationConstants.Empty
-        } + ((IKeyed)target).Name;
 
     #endregion
 

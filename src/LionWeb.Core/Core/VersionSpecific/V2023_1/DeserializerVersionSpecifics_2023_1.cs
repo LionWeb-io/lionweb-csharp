@@ -67,4 +67,12 @@ internal class DeserializerVersionSpecifics_2023_1<T, H>(
             _ => _handler.UnknownDatatype(value, datatype, property, node)
         };
     }
+
+    private static readonly Dictionary<ResolveInfo, IKeyed> _predefinedResolveInfos = new List<Language> { LionCoreLanguage_2023_1.Instance, BuiltInsLanguage_2023_1.Instance }
+        .SelectMany(l => l.Descendants(n => true, true, false))
+        .OfType<IKeyed>()
+        .ToDictionary(k => k.Key, k => k);
+
+    public override bool TryResolvePredefinedResolveInfo(ResolveInfo resolveInfo, out IKeyed? resolvedTarget) =>
+        _predefinedResolveInfos.TryGetValue(resolveInfo, out resolvedTarget);
 }

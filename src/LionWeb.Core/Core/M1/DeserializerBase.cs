@@ -226,26 +226,11 @@ public abstract class DeserializerBase<T, H> : IDeserializer<T>
                 _deserializedNodesById.TryGetValue(tid, out var ownNode)
                     ? ownNode
                     : LookupDependentNodeByIdOrDefault(tid),
-            (null, { } s) when s.StartsWith(ILionCoreLanguage.ResolveInfoPrefix) =>
-                ResolveResolveInfo(s, ILionCoreLanguage.ResolveInfoPrefix, LionWebVersion.LionCore),
-            (null, { } s) when s.StartsWith(IBuiltInsLanguage.ResolveInfoPrefix) =>
-                ResolveResolveInfo(s, IBuiltInsLanguage.ResolveInfoPrefix, LionWebVersion.BuiltIns),
+            (null, { } s) when _versionSpecifics.TryResolvePredefinedResolveInfo(s, out var result) =>
+                result,
             (null, { } s) => ResolveByName(s),
             _ => null
         };
-
-    private IKeyed? ResolveResolveInfo(ResolveInfo resolveInfo, string prefix, Language language)
-    {
-        var remainingResolveInfo = resolveInfo[prefix.Length..];
-        var parts = remainingResolveInfo.Split(".");
-        var entityName = parts[0];
-        if (entityName == language.Name)
-            return language;
-        var entity = language.Entities.FirstOrDefault(e => e.Name == entityName);
-        return entity == null || parts.Length <= 1
-            ? entity
-            : M1Extensions.Children<IKeyed>(entity).FirstOrDefault(c => c.Name == parts[1]);
-    }
 
     private IReadableNode? ResolveByName(string s)
     {
