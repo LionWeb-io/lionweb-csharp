@@ -471,8 +471,23 @@ public static class M1Extensions
     /// i.e. the returned node MAY have a <see cref="IReadableNode.GetParent">parent</see>.
     /// </summary>
     /// <param name="self">Base node to get partition of.</param>
-    public static IPartitionInstance? GetPartition(this IReadableNode self) =>
-        self.GetParent()?.GetPartition() ?? self as IPartitionInstance;
+    /// <exception cref="TreeShapeException">If containment hierarchy contains cycles.</exception>
+    public static IPartitionInstance? GetPartition(this IReadableNode self)
+    {
+        HashSet<IReadableNode> visited = [];
+        var currentParent = self;
+        while(currentParent is not null and not IPartitionInstance)
+        {
+            if (!visited.Add(currentParent))
+            {
+                throw new TreeShapeException(self,
+                    $"{self.GetId()} contains itself as ancestor: [{string.Join(",", visited.Select(a => a.GetId()))}]");
+            }
+            currentParent = currentParent.GetParent();
+        }
+
+        return currentParent as IPartitionInstance;
+    }
 
     private static List<INode> GetContainmentNodes(INode self)
     {

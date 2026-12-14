@@ -14,6 +14,7 @@ and this project adheres _loosely_ to [Semantic Versioning](https://semver.org/s
 * `Comparer` now handles arbitrary property types.
 * `LanguageDeserializer` now detects duplicate node ids in annotations.
 * Fixes for edge cases in (de)serializing references to predefined language elements.
+* `M1Extension.GetPartition()` throws `TreeShapeException` if called on circular tree with no `IPartitionInstance` in it.
 ### Changed
 * Renamed delta command `MoveChildFromOtherContainment` -> `MoveChildFromContainmentInOtherParent`.
 * Renamed delta event `ChildMovedFromOtherContainment` -> `ChildMovedFromContainmentInOtherParent`
