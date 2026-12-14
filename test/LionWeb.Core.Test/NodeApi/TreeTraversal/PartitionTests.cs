@@ -94,12 +94,12 @@ public class PartitionTests
         DynamicPartitionInstance p =
             (DynamicPartitionInstance)lang.GetFactory().CreateNode("partitionInstance", partition);
         var c = lang.GetFactory().CreateNode("childPartitionInstance", partition);
-        var l = lang.GetFactory().CreateNode("leafInstance", partition);
+        DynamicPartitionInstance l = (DynamicPartitionInstance)lang.GetFactory().CreateNode("leafInstance", partition);
 
         r.Set(cont, p);
         p.Set(cont, c);
         c.Set(cont, l);
 
-        Assert.AreSame(p, l.GetPartition());
+        Assert.AreSame(l, l.GetPartition());
     }
 }
