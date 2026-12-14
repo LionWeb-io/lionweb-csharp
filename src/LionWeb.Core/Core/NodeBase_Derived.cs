@@ -88,14 +88,17 @@ public abstract partial class NodeBase
     /// <exception cref="DerivationMismatchException"></exception>
     private static void AssertCompatibleDerivation(IReadableNode child, IReadableNode? parent)
     {
-        var derivation = child.GetDerivation();
-        if (derivation is not null)
+        var partition = parent?.GetPartition();
+        if (partition is null)
+            return;
+
+        var partitionDerivation = partition.GetPartitionDerivation();
+
+        foreach (var descendant in child.Descendants(n => true, true, true))
         {
-            var partition = parent?.GetPartition();
-            if (partition is not null && !derivation.Equals(partition.GetPartitionDerivation()))
-            {
-                throw new DerivationMismatchException(child, derivation, partition);
-            }
+            var derivation = descendant.GetDerivation();
+            if (derivation is not null && !derivation.Equals(partitionDerivation))
+                throw new DerivationMismatchException(descendant, derivation, partition);
         }
     }
 }

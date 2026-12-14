@@ -588,6 +588,318 @@ public class MoveDerivedTests
 
     #endregion
 
+    #region Multiple nested
+
+    [TestMethod]
+    public void MoveToUnderivedPartition_MultipleNested_Add()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") { Links = [baseNode] };
+
+        var derivedNodeA = new LinkTestConcept("derivedNodeA");
+        var derivedParentA = new LinkTestConcept("derivedParentA") { Containment_0_1 = derivedNodeA };
+        IPartitionInstance derivedPartitionA = new TestPartition("derivedPartitionA") { Links = [derivedParentA] };
+
+        derivedPartitionA.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+
+        baseNode.AddDerived(derivedNodeA, new GenericDerivation("typesystem", "cs"));
+
+        var derivedParent = new LinkTestConcept("derivedParent");
+        IPartitionInstance derivedPartitionB = new TestPartition("derivedPartitionB") { Links = [derivedParent] };
+
+        // Act
+        Assert.ThrowsExactly<DerivationMismatchException>(() => derivedParent.AddContainment_0_n([derivedParentA]));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNodeA, baseNode.GetDerivedNodes());
+
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartitionA, basePartition.CollectDerivedPartitions());
+
+        Assert.ContainsSingle(n => n == baseNode, derivedNodeA.GetBaseNodes());
+        Assert.IsEmpty(derivedNodeA.GetDerivedNodes());
+
+        Assert.IsEmpty(derivedPartitionA.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionA.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartitionA.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionA.CollectDerivedPartitions());
+
+        Assert.IsEmpty(derivedPartitionB.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionB.GetDerivedNodes());
+        Assert.IsEmpty(derivedPartitionB.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionB.CollectDerivedPartitions());
+    }
+    
+    [TestMethod]
+    public void MoveToUnderivedPartition_MultipleNested_Insert()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") { Links = [baseNode] };
+
+        var derivedNodeA = new LinkTestConcept("derivedNodeA");
+        var derivedParentA = new LinkTestConcept("derivedParentA") { Containment_0_1 = derivedNodeA };
+        IPartitionInstance derivedPartitionA = new TestPartition("derivedPartitionA") { Links = [derivedParentA] };
+
+        derivedPartitionA.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+
+        baseNode.AddDerived(derivedNodeA, new GenericDerivation("typesystem", "cs"));
+
+        var derivedParent = new LinkTestConcept("derivedParent");
+        IPartitionInstance derivedPartitionB = new TestPartition("derivedPartitionB") { Links = [derivedParent] };
+
+        // Act
+        Assert.ThrowsExactly<DerivationMismatchException>(() => derivedParent.InsertContainment_0_n(0, [derivedParentA]));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNodeA, baseNode.GetDerivedNodes());
+
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartitionA, basePartition.CollectDerivedPartitions());
+
+        Assert.ContainsSingle(n => n == baseNode, derivedNodeA.GetBaseNodes());
+        Assert.IsEmpty(derivedNodeA.GetDerivedNodes());
+
+        Assert.IsEmpty(derivedPartitionA.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionA.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartitionA.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionA.CollectDerivedPartitions());
+
+        Assert.IsEmpty(derivedPartitionB.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionB.GetDerivedNodes());
+        Assert.IsEmpty(derivedPartitionB.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionB.CollectDerivedPartitions());
+    }
+    
+    [TestMethod]
+    public void MoveToUnderivedPartition_MultipleNested_Raw_Add()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") { Links = [baseNode] };
+
+        var derivedNodeA = new LinkTestConcept("derivedNodeA");
+        var derivedParentA = new LinkTestConcept("derivedParentA") { Containment_0_1 = derivedNodeA };
+        IPartitionInstance derivedPartitionA = new TestPartition("derivedPartitionA") { Links = [derivedParentA] };
+
+        derivedPartitionA.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+
+        baseNode.AddDerived(derivedNodeA, new GenericDerivation("typesystem", "cs"));
+
+        var derivedParent = new LinkTestConcept("derivedParent");
+        IPartitionInstance derivedPartitionB = new TestPartition("derivedPartitionB") { Links = [derivedParent] };
+
+        // Act
+        Assert.ThrowsExactly<DerivationMismatchException>(() => derivedParent.AddContainmentsRaw(TestLanguageLanguage.Instance.LinkTestConcept_containment_0_n, derivedNodeA));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNodeA, baseNode.GetDerivedNodes());
+
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartitionA, basePartition.CollectDerivedPartitions());
+
+        Assert.ContainsSingle(n => n == baseNode, derivedNodeA.GetBaseNodes());
+        Assert.IsEmpty(derivedNodeA.GetDerivedNodes());
+
+        Assert.IsEmpty(derivedPartitionA.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionA.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartitionA.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionA.CollectDerivedPartitions());
+
+        Assert.IsEmpty(derivedPartitionB.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionB.GetDerivedNodes());
+        Assert.IsEmpty(derivedPartitionB.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionB.CollectDerivedPartitions());
+    }
+
+    [TestMethod]
+    public void MoveToUnderivedPartition_MultipleNested_Raw_Insert()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") { Links = [baseNode] };
+
+        var derivedNodeA = new LinkTestConcept("derivedNodeA");
+        var derivedParentA = new LinkTestConcept("derivedParentA") { Containment_0_1 = derivedNodeA };
+        IPartitionInstance derivedPartitionA = new TestPartition("derivedPartitionA") { Links = [derivedParentA] };
+
+        derivedPartitionA.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+
+        baseNode.AddDerived(derivedNodeA, new GenericDerivation("typesystem", "cs"));
+
+        var derivedParent = new LinkTestConcept("derivedParent");
+        IPartitionInstance derivedPartitionB = new TestPartition("derivedPartitionB") { Links = [derivedParent] };
+
+        // Act
+        Assert.ThrowsExactly<DerivationMismatchException>(() => derivedParent.InsertContainmentsRaw(TestLanguageLanguage.Instance.LinkTestConcept_containment_0_n, 0, derivedNodeA));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNodeA, baseNode.GetDerivedNodes());
+
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartitionA, basePartition.CollectDerivedPartitions());
+
+        Assert.ContainsSingle(n => n == baseNode, derivedNodeA.GetBaseNodes());
+        Assert.IsEmpty(derivedNodeA.GetDerivedNodes());
+
+        Assert.IsEmpty(derivedPartitionA.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionA.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartitionA.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionA.CollectDerivedPartitions());
+
+        Assert.IsEmpty(derivedPartitionB.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionB.GetDerivedNodes());
+        Assert.IsEmpty(derivedPartitionB.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionB.CollectDerivedPartitions());
+    }
+
+    [TestMethod]
+    public void MoveToUnderivedPartition_MultipleNested_Generic_Add()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") { Links = [baseNode] };
+
+        var derivedNodeA = new LinkTestConcept("derivedNodeA");
+        var derivedParentA = new LinkTestConcept("derivedParentA") { Containment_0_1 = derivedNodeA };
+        IPartitionInstance derivedPartitionA = new TestPartition("derivedPartitionA") { Links = [derivedParentA] };
+
+        derivedPartitionA.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+
+        baseNode.AddDerived(derivedNodeA, new GenericDerivation("typesystem", "cs"));
+
+        var derivedParent = new LinkTestConcept("derivedParent");
+        IPartitionInstance derivedPartitionB = new TestPartition("derivedPartitionB") { Links = [derivedParent] };
+
+        // Act
+        Assert.ThrowsExactly<DerivationMismatchException>(() => derivedParent.Add(TestLanguageLanguage.Instance.LinkTestConcept_containment_0_n, [derivedNodeA]));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNodeA, baseNode.GetDerivedNodes());
+
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartitionA, basePartition.CollectDerivedPartitions());
+
+        Assert.ContainsSingle(n => n == baseNode, derivedNodeA.GetBaseNodes());
+        Assert.IsEmpty(derivedNodeA.GetDerivedNodes());
+
+        Assert.IsEmpty(derivedPartitionA.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionA.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartitionA.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionA.CollectDerivedPartitions());
+
+        Assert.IsEmpty(derivedPartitionB.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionB.GetDerivedNodes());
+        Assert.IsEmpty(derivedPartitionB.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionB.CollectDerivedPartitions());
+    }
+
+    [TestMethod]
+    public void MoveToUnderivedPartition_MultipleNested_Generic_Insert()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") { Links = [baseNode] };
+
+        var derivedNodeA = new LinkTestConcept("derivedNodeA");
+        var derivedParentA = new LinkTestConcept("derivedParentA") { Containment_0_1 = derivedNodeA };
+        IPartitionInstance derivedPartitionA = new TestPartition("derivedPartitionA") { Links = [derivedParentA] };
+
+        derivedPartitionA.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+
+        baseNode.AddDerived(derivedNodeA, new GenericDerivation("typesystem", "cs"));
+
+        var derivedParent = new LinkTestConcept("derivedParent");
+        IPartitionInstance derivedPartitionB = new TestPartition("derivedPartitionB") { Links = [derivedParent] };
+
+        // Act
+        Assert.ThrowsExactly<DerivationMismatchException>(() => derivedParent.Insert(TestLanguageLanguage.Instance.LinkTestConcept_containment_0_n, 0, [derivedNodeA]));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNodeA, baseNode.GetDerivedNodes());
+
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartitionA, basePartition.CollectDerivedPartitions());
+
+        Assert.ContainsSingle(n => n == baseNode, derivedNodeA.GetBaseNodes());
+        Assert.IsEmpty(derivedNodeA.GetDerivedNodes());
+
+        Assert.IsEmpty(derivedPartitionA.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionA.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartitionA.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionA.CollectDerivedPartitions());
+
+        Assert.IsEmpty(derivedPartitionB.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionB.GetDerivedNodes());
+        Assert.IsEmpty(derivedPartitionB.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionB.CollectDerivedPartitions());
+    }
+
+    [TestMethod]
+    public void MoveToUnderivedPartition_MultipleNested_Reflective()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") { Links = [baseNode] };
+
+        var derivedNodeA = new LinkTestConcept("derivedNodeA");
+        var derivedParentA = new LinkTestConcept("derivedParentA") { Containment_0_1 = derivedNodeA };
+        IPartitionInstance derivedPartitionA = new TestPartition("derivedPartitionA") { Links = [derivedParentA] };
+
+        derivedPartitionA.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+
+        baseNode.AddDerived(derivedNodeA, new GenericDerivation("typesystem", "cs"));
+
+        var derivedParent = new LinkTestConcept("derivedParent");
+        IPartitionInstance derivedPartitionB = new TestPartition("derivedPartitionB") { Links = [derivedParent] };
+
+        // Act
+        Assert.ThrowsExactly<DerivationMismatchException>(() => derivedParent.Set(TestLanguageLanguage.Instance.LinkTestConcept_containment_0_n, new List<IReadableNode> { derivedNodeA }));
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNodeA, baseNode.GetDerivedNodes());
+
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartitionA, basePartition.CollectDerivedPartitions());
+
+        Assert.ContainsSingle(n => n == baseNode, derivedNodeA.GetBaseNodes());
+        Assert.IsEmpty(derivedNodeA.GetDerivedNodes());
+
+        Assert.IsEmpty(derivedPartitionA.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionA.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartitionA.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionA.CollectDerivedPartitions());
+
+        Assert.IsEmpty(derivedPartitionB.GetBaseNodes());
+        Assert.IsEmpty(derivedPartitionB.GetDerivedNodes());
+        Assert.IsEmpty(derivedPartitionB.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartitionB.CollectDerivedPartitions());
+    }
+
+    #endregion
+
     #region Annotation
 
     [TestMethod]
