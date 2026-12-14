@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core.Notification.Partition;
 
+using M1.Derived;
 using M3;
 using Pipe;
 using SemanticPropertyValue = object;
@@ -66,6 +67,48 @@ public record ClassifierChangedNotification(
 
     /// <inheritdoc />
     public override IWritableNode ContextNode => Node;
+}
+
+#endregion
+
+#region Derivations
+
+public interface IDerivationNotification : IPartitionNotification
+{
+    IWritableNode BaseNode { get; }
+    IWritableNode DerivedNode { get; }
+    IPartitionInstance? DerivedPartition { get; }
+    IDerivation Derivation { get; }
+}
+
+public record DerivationAddedNotification(
+    IWritableNode BaseNode,
+    IWritableNode DerivedNode,
+    IDerivation Derivation,
+    IPartitionInstance? DerivedPartition,
+    INotificationId NotificationId
+) : APartitionNotification(NotificationId), IDerivationNotification
+{
+    /// <inheritdoc />
+    public override HashSet<IReadableNode> AffectedNodes => [BaseNode, DerivedNode];
+
+    /// <inheritdoc />
+    public override IWritableNode ContextNode => BaseNode;
+}
+
+public record DerivationRemovedNotification(
+    IWritableNode BaseNode,
+    IWritableNode DerivedNode,
+    IDerivation Derivation,
+    IPartitionInstance? DerivedPartition,
+    INotificationId NotificationId
+) : APartitionNotification(NotificationId), IDerivationNotification
+{
+    /// <inheritdoc />
+    public override HashSet<IReadableNode> AffectedNodes => [BaseNode, DerivedNode];
+
+    /// <inheritdoc />
+    public override IWritableNode ContextNode => BaseNode;
 }
 
 #endregion

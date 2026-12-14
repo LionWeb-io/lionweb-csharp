@@ -133,11 +133,15 @@ class SpoofNode(string id) : IShape
 
     public IDerivation? GetDerivation() => throw new NotImplementedException();
 
-    public void AddDerivationRelation(IDerivedRelation derivedRelation) => throw new NotImplementedException();
+    public bool AddDerivationRelation(IDerivedRelation derivedRelation) => throw new NotImplementedException();
 
-    public void RemoveDerivationRelation(IDerivedRelation derivedRelation) => throw new NotImplementedException();
+    public bool RemoveDerivationRelation(IDerivedRelation derivedRelation) => throw new NotImplementedException();
 
     public void AddDerived<Tderived>(Tderived derived, IDerivation derivation) where Tderived : class, INode => throw new NotImplementedException();
 
     public void RemoveDerived(INode derived) => throw new NotImplementedException();
+
+    public bool AddDerivedRaw<Tderived>(Tderived derived, IDerivation derivation) where Tderived : class, IWritableNode => throw new NotImplementedException();
+
+    public bool RemoveDerivedRaw(IWritableNode derived) => throw new NotImplementedException();
 }

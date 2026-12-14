@@ -19,46 +19,58 @@ namespace LionWeb.Core;
 
 using M1;
 using M1.Derived;
+using Notification.Partition.Emitter;
 
 public abstract partial class NodeBase
 {
     /// <inheritdoc />
     public void AddDerived<Tderived>(Tderived derived, IDerivation derivation) where Tderived : class, INode
     {
-        if (derivation is ITypedDerivation typedDerivation)
-        {
-            if (!typedDerivation.Type.IsInstanceOfType(derived))
-            {
-                throw new DerivationMismatchException(derived, typedDerivation);
-            }
-        }
-        
+        DerivationAddedEmitter emitter = new(this, derived, derivation);
+        emitter.CollectOldData();
+        if (((IWritableNode)this).AddDerivedRaw(derived, derivation))
+            emitter.Notify();
+        else
+            throw new DerivationMismatchException(derived, derivation, derived.GetPartition());
+    }
+
+    /// <inheritdoc />
+    bool IWritableNode.AddDerivedRaw<Tderived>(Tderived derived, IDerivation derivation)
+    {
+        if (derivation is ITypedDerivation typedDerivation && !typedDerivation.Type.IsInstanceOfType(derived))
+            return false;
+
         IDerivedRelation derivedRelation = derivation is ITypedDerivation<Tderived> typed
             ? IDerivedRelation.Create(this, derived, typed)
             : IDerivedRelation.Create(this, derived, derivation);
-        
-        derived.AddDerivationRelation(derivedRelation);
-        ((IWritableNode)this).AddDerivationRelation(derivedRelation);
+
+        return derived.AddDerivationRelation(derivedRelation)
+               && ((IWritableNode)this).AddDerivationRelation(derivedRelation);
     }
 
     /// <inheritdoc />
     public void RemoveDerived(INode derived)
     {
-        var derivedRelation = this.ReadOnlyDerivationRelations().FirstOrDefault(r => r.Derived == derived);
-        
+        DerivationRemovedEmitter emitter = new(this, derived);
+        emitter.CollectOldData();
+        if (((IWritableNode)this).RemoveDerivedRaw(derived))
+            emitter.Notify();
+    }
+
+    bool IWritableNode.RemoveDerivedRaw(IWritableNode derived)
+    {
+        var derivedRelation = ReadOnlyDerivationRelations().FirstOrDefault(r => r.Derived == derived);
+
         if (derivedRelation is null)
-            return;
-        
-        derived.RemoveDerivationRelation(derivedRelation);
-        ((IWritableNode)this).RemoveDerivationRelation(derivedRelation);
+            return false;
+
+        return derived.RemoveDerivationRelation(derivedRelation)
+               && ((IWritableNode)this).RemoveDerivationRelation(derivedRelation);
     }
 
     /// <inheritdoc />
-    void IWritableNode.AddDerivationRelation(IDerivedRelation derivedRelation)
+    bool IWritableNode.AddDerivationRelation(IDerivedRelation derivedRelation)
     {
-        if (derivedRelation.Base != this && derivedRelation.Derived != this)
-            throw new InvalidValueException(null, derivedRelation);
-        
         if (derivedRelation.Derived == this)
         {
             var partition = this.GetPartition();
@@ -66,19 +78,21 @@ public abstract partial class NodeBase
             {
                 var partitionDerivation = partition.GetPartitionDerivation();
                 if (!derivedRelation.Derivation.Equals(partitionDerivation))
-                    throw new DerivationMismatchException(this, derivedRelation.Derivation, partition);
+                    return false;
             } else
             {
                 var existingDerivation = ((IReadableNode)this).GetDerivation();
                 if (existingDerivation is not null && !derivedRelation.Derivation.Equals(existingDerivation))
-                    throw new DerivationMismatchException(derivedRelation, existingDerivation);
+                    return false;
             }
         }
+
         WritableDerivationRelations().Add(derivedRelation);
+        return true;
     }
 
     /// <inheritdoc />
-    void IWritableNode.RemoveDerivationRelation(IDerivedRelation derivedRelation) =>
+    bool IWritableNode.RemoveDerivationRelation(IDerivedRelation derivedRelation) =>
         WritableDerivationRelations().Remove(derivedRelation);
 
     /// <summary>

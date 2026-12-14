@@ -221,20 +221,14 @@ public class TreeShapeException(IReadableNode node, string message)
 /// </summary>
 public class DerivationMismatchException : LionWebExceptionBase
 {
-    public DerivationMismatchException(IReadableNode derived, IDerivation derivation, IPartitionInstance partition, string? message = null)
-        : base($"derived node {derived.GetId()}: derivation {derivation} mismatches partition {partition.GetId()}'s derivation {partition.GetPartitionDerivation()}" +
+    public DerivationMismatchException(IReadableNode derived, IDerivation derivation, IPartitionInstance? partition, string? message = null)
+        : base($"derived node {derived.GetId()}: derivation {derivation} mismatches partition {partition?.GetId()}'s derivation {partition?.GetPartitionDerivation()}" +
         (message != null ? $": {message}" : string.Empty))
     {
     }
     
     public DerivationMismatchException(IDerivedRelation derivedRelation, IDerivation conflictingDerivation, string? message = null)
         : base($"derived node {derivedRelation.Derived.GetId()}: derivation {derivedRelation.Derivation} mismatches new derivation {conflictingDerivation}" +
-        (message != null ? $": {message}" : string.Empty))
-    {
-    }
-    
-    public DerivationMismatchException(IReadableNode derived, ITypedDerivation derivation, string? message = null)
-        : base($"derived node {derived.GetId()}: is not of derivation {derivation}'s type {derivation.Type}" +
         (message != null ? $": {message}" : string.Empty))
     {
     }

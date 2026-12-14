@@ -147,7 +147,19 @@ public interface IWritableNode : IReadableNode
     /// Removes <paramref name="derived"/> as derived node from this base node, if this relation exists.
     /// </summary>
     public void RemoveDerived(IWritableNode derived);
+
+    /// <summary>
+    /// Adds <paramref name="derived"/> as derived node of this base node, with <see cref="IDerivation"/> <paramref name="derivation"/>.
+    /// </summary>
+    /// <returns><see langword="true"/> if <paramref name="derived"/> has been added; <see langword="false"/> otherwise.</returns>
+    protected internal bool AddDerivedRaw<Tderived>(Tderived derived, IDerivation derivation) where Tderived : class, IWritableNode;
     
+    /// <summary>
+    /// Removes <paramref name="derived"/> as derived node from this base node, if this relation exists.
+    /// </summary>
+    /// <returns><see langword="true"/> if <paramref name="derived"/> has been removed; <see langword="false"/> otherwise.</returns>
+    protected internal bool RemoveDerivedRaw(IWritableNode derived);
+
     /// <summary>
     /// Adds <paramref name="derivedRelation"/> to this node's derivation relations.
     /// </summary>
@@ -158,12 +170,12 @@ public interface IWritableNode : IReadableNode
     /// <item>this derived node already serves as derived node for a <see cref="IDerivation"/> that doesn't fit <see cref="IDerivedRelation.Derivation"/></item>
     /// </list>
     /// </exception>
-    protected internal void AddDerivationRelation(IDerivedRelation derivedRelation);
+    protected internal bool AddDerivationRelation(IDerivedRelation derivedRelation);
     
     /// <summary>
     /// Removes <paramref name="derivedRelation"/> from this node's derived relations, if it exists.
     /// </summary>
-    protected internal void RemoveDerivationRelation(IDerivedRelation derivedRelation);
+    protected internal bool RemoveDerivationRelation(IDerivedRelation derivedRelation);
 
     #endregion
     
@@ -249,7 +261,7 @@ public interface IWritableNode : IReadableNode
     /// (i.e. <paramref name="property"/> is known to <c>this</c> and didn't have <paramref name="value"/> before);
     /// <c>false</c> otherwise.
     /// </returns>
-    bool SetPropertyRaw(Property property, object? value);
+    protected internal bool SetPropertyRaw(Property property, object? value);
 
     #endregion
 

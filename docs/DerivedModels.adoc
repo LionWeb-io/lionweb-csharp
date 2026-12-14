@@ -15,9 +15,11 @@ We can supply an optional `IDerivation` parameter to limit the kind of derived n
 
 `IWritableNode.AddDerived(IWritableNode derived, IDerivation derivation)`::
 Adds `derived` as _derived_ node to this _base_ node, with `derivation`.
+Emits `DerivationAddedNotification` to both `base`'s and `derived`'s partitions.
 
 `IWritableNode.RemoveDerived(IWritableNode derived)`::
 Removes `derived` as _derived_ node from this _base_ node, if it exists.
+Emits `DerivationRemovedNotification` to both `base`'s and `derived`'s partitions.
 
 .Internal only
 `IReadableNode.GetDerivationRelations()`::
@@ -25,6 +27,13 @@ All relations between this node and other _base_ or _derived_ nodes.
 
 `IReadableNode.GetDerivation()`::
 The `IDerivation` this node acts as _derived_ node for, if any.
+
+.Raw API
+`IWritableNode.AddDerivedRaw(IWritableNode derived, IDerivation derivation)`::
+Adds `derived` as _derived_ node to this _base_ node, with `derivation`.
+
+`IWritableNode.RemoveDerivedRaw(IWritableNode derived)`::
+Removes `derived` as _derived_ node from this _base_ node, if it exists.
 
 == Partition API
 
@@ -38,7 +47,15 @@ Sets this partition's `IDerivation`.
 Collects all derived partitions of this partition.
 
 `IPartitionInstance.CollectBasePartitions()`::
-Collects all base partitions of this partition
+Collects all base partitions of this partition.
+
+== Notifications
+We emit `DerivationAddedNotification` / ``DerivationRemovedNotification` _only_ immediately on calling `AddDerived()` / `RemoveDerived()`.
+
+We _do not_ emit such notifications when _base_ and/or _derived_ nodes are detached from the partition.
+This is prone to memory leaks, as the `IDerivedRelation` inside the _base_ node keeps a C# reference to the _derived_ node (and vice versa).
+We can use notification receiver `TODO` to monitor this situation and remove such references.
+We don't clean up by default as this could create difficult situations for nodes that are only temporarily removed from notification scope.
 
 == Validations
 We try to have as little leeway with inconsistent / invalid derivation relations as possible,
@@ -46,7 +63,7 @@ flagged by `DerivationMismatchException`.
 
 We check:
 
-* A _derived_ node can only serve for the same `IDerivation` as it's _derived_ partition;
+* A _derived_ node can only serve for the same `IDerivation` as its _derived_ partition;
 this also means a _derived_ node cannot serve under a partition that doesn't have an `IDerivation` yet.
 We check this _before_ adding or moving the _derived_ node into a non-matching partition.
 * A _derived_ node can only serve for the same `IDerivation` for all its _base_ nodes.

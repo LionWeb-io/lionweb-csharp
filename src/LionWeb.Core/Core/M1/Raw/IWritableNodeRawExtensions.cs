@@ -17,6 +17,7 @@
 
 namespace LionWeb.Core.M1.Raw;
 
+using Derived;
 using M3;
 
 /// <summary>
@@ -100,6 +101,18 @@ public static class IWritableNodeRawExtensions
     /// <inheritdoc cref="IWritableNode.RemoveReferencesRaw"/>
     public static bool RemoveReferencesRaw(this IWritableNode self, Reference reference, ReferenceTarget target) =>
         self.RemoveReferencesRaw(reference, target);
+
+    #endregion
+
+    #region Derived
+
+    /// <inheritdoc cref="IWritableNode.AddDerivedRaw{Tderived}"/>
+    public static bool AddDerivedRaw<Tderived>(this IWritableNode self, Tderived derived, IDerivation derivation) where Tderived : class, IWritableNode =>
+        self.AddDerivedRaw(derived, derivation);
+    
+    /// <inheritdoc cref="IWritableNode.RemoveDerivedRaw"/>
+    public static bool RemoveDerivedRaw(this IWritableNode self, IWritableNode derived) =>
+        self.RemoveDerivedRaw(derived);
 
     #endregion
 }

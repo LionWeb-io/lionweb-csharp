@@ -17,9 +17,12 @@
 
 namespace LionWeb.Core.Test.NodeApi.Generated.Derived;
 
+using Core.Notification.Partition;
 using Languages.Generated.V2024_1.TestLanguage;
 using M1;
 using M1.Derived;
+using M1.Raw;
+using Notification;
 
 [TestClass]
 public class AddDerivedTests
@@ -30,14 +33,19 @@ public class AddDerivedTests
         // Arrange
         var baseNode = new TestAnnotation("baseNode");
         IPartitionInstance basePartition = new TestPartition("basePartition").WithAnnotation(baseNode);
-        
+        var baseObserver = new NotificationObserver();
+        basePartition.GetNotificationSender()!.ConnectTo(baseObserver);
+   
         var derivedNode =  new LinkTestConcept("derivedNode");
         IPartitionInstance derivedPartition = new TestPartition("derivedPartition") {Links = [derivedNode]};
-
-        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        var derivedObserver = new NotificationObserver();
+        derivedPartition.GetNotificationSender()!.ConnectTo(derivedObserver);
+        
+        derivedPartition.SetPartitionDerivation(new TypesystemJava());
         
         // Act
-        baseNode.AddDerived(derivedNode, new GenericDerivation("typesystem", "cs"));
+        var derivation = new TypesystemJava();
+        baseNode.AddDerived(derivedNode, derivation);
 
         // Assert
         Assert.IsEmpty(baseNode.GetBaseNodes());
@@ -55,6 +63,14 @@ public class AddDerivedTests
         Assert.IsEmpty(derivedPartition.GetDerivedNodes());
         Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+        
+        var notification = baseObserver.AssertOfType<DerivationAddedNotification>(1).First();
+        Assert.AreSame(baseNode, notification.BaseNode);
+        Assert.AreSame(derivedNode, notification.DerivedNode);
+        Assert.AreSame(derivedPartition, notification.DerivedPartition);
+        Assert.AreSame(derivation, notification.Derivation);
+        
+        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationAddedNotification>(1).First());
     }
     
     [TestMethod]
@@ -63,14 +79,19 @@ public class AddDerivedTests
         // Arrange
         var baseNode = new LinkTestConcept("baseNode");
         IPartitionInstance basePartition = new TestPartition("basePartition") {Links = [baseNode]};
-        
+        var baseObserver = new NotificationObserver();
+        basePartition.GetNotificationSender()!.ConnectTo(baseObserver);
+    
         var derivedNode =  new TestAnnotation("derivedNode");
         IPartitionInstance derivedPartition = new TestPartition("derivedPartition").WithAnnotation(derivedNode);
-
-        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        var derivedObserver = new NotificationObserver();
+        derivedPartition.GetNotificationSender()!.ConnectTo(derivedObserver);
+        
+        derivedPartition.SetPartitionDerivation(new TypesystemJava());
         
         // Act
-        baseNode.AddDerived(derivedNode, new GenericDerivation("typesystem", "cs"));
+        var derivation = new TypesystemJava();
+        baseNode.AddDerived(derivedNode, derivation);
 
         // Assert
         Assert.IsEmpty(baseNode.GetBaseNodes());
@@ -88,6 +109,14 @@ public class AddDerivedTests
         Assert.IsEmpty(derivedPartition.GetDerivedNodes());
         Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+        
+        var notification = baseObserver.AssertOfType<DerivationAddedNotification>(1).First();
+        Assert.AreSame(baseNode, notification.BaseNode);
+        Assert.AreSame(derivedNode, notification.DerivedNode);
+        Assert.AreSame(derivedPartition, notification.DerivedPartition);
+        Assert.AreSame(derivation, notification.Derivation);
+        
+        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationAddedNotification>(1).First());
     }
     
     #region Floating
@@ -272,14 +301,19 @@ public class AddDerivedTests
         // Arrange
         var baseNode = new LinkTestConcept("baseNode");
         IPartitionInstance basePartition = new TestPartition("basePartition") {Links = [baseNode]};
+        var baseObserver = new NotificationObserver();
+        basePartition.GetNotificationSender()!.ConnectTo(baseObserver);
         
         var derivedNode =  new LinkTestConcept("derivedNode");
         IPartitionInstance derivedPartition = new TestPartition("derivedPartition") {Links = [derivedNode]};
+        var derivedObserver = new NotificationObserver();
+        derivedPartition.GetNotificationSender()!.ConnectTo(derivedObserver);
 
-        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        derivedPartition.SetPartitionDerivation(new TypesystemJava());
         
         // Act
-        baseNode.AddDerived(derivedNode, new GenericDerivation("typesystem", "cs"));
+        var derivation = new TypesystemJava();
+        baseNode.AddDerived(derivedNode, derivation);
 
         // Assert
         Assert.IsEmpty(baseNode.GetBaseNodes());
@@ -297,6 +331,55 @@ public class AddDerivedTests
         Assert.IsEmpty(derivedPartition.GetDerivedNodes());
         Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+        
+        var notification = baseObserver.AssertOfType<DerivationAddedNotification>(1).First();
+        Assert.AreSame(baseNode, notification.BaseNode);
+        Assert.AreSame(derivedNode, notification.DerivedNode);
+        Assert.AreSame(derivedPartition, notification.DerivedPartition);
+        Assert.AreSame(derivation, notification.Derivation);
+        
+        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationAddedNotification>(1).First());
+    }
+
+    [TestMethod]
+    public void Partition_Raw()
+    {
+        // Arrange
+        var baseNode = new LinkTestConcept("baseNode");
+        IPartitionInstance basePartition = new TestPartition("basePartition") {Links = [baseNode]};
+        var baseObserver = new NotificationObserver();
+        basePartition.GetNotificationSender()!.ConnectTo(baseObserver);
+        
+        var derivedNode =  new LinkTestConcept("derivedNode");
+        IPartitionInstance derivedPartition = new TestPartition("derivedPartition") {Links = [derivedNode]};
+        var derivedObserver = new NotificationObserver();
+        derivedPartition.GetNotificationSender()!.ConnectTo(derivedObserver);
+
+        derivedPartition.SetPartitionDerivation(new TypesystemJava());
+        
+        // Act
+        var derivation = new TypesystemJava();
+        baseNode.AddDerivedRaw(derivedNode, derivation);
+
+        // Assert
+        Assert.IsEmpty(baseNode.GetBaseNodes());
+        Assert.ContainsSingle(n => n == derivedNode, baseNode.GetDerivedNodes());
+        
+        Assert.IsEmpty(basePartition.GetBaseNodes());
+        Assert.IsEmpty(basePartition.GetDerivedNodes());
+        Assert.IsEmpty(basePartition.CollectBasePartitions());
+        Assert.ContainsSingle(n => n.Derived == derivedPartition, basePartition.CollectDerivedPartitions());
+        
+        Assert.IsEmpty(derivedNode.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == baseNode, derivedNode.GetBaseNodes());
+        
+        Assert.IsEmpty(derivedPartition.GetBaseNodes());
+        Assert.IsEmpty(derivedPartition.GetDerivedNodes());
+        Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
+        Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+        
+        Assert.IsEmpty(baseObserver.Notifications);
+        Assert.IsEmpty(derivedObserver.Notifications);
     }
 
     [TestMethod]
@@ -305,11 +388,14 @@ public class AddDerivedTests
         // Arrange
         var selfNode =  new LinkTestConcept("derivedNode");
         IPartitionInstance selfPartition = new TestPartition("derivedPartition") {Links = [selfNode]};
+        var observer = new NotificationObserver();
+        selfPartition.GetNotificationSender()!.ConnectTo(observer);
 
-        selfPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        selfPartition.SetPartitionDerivation(new TypesystemJava());
         
         // Act
-        selfNode.AddDerived(selfNode, new GenericDerivation("typesystem", "cs"));
+        var derivation = new TypesystemJava();
+        selfNode.AddDerived(selfNode, derivation);
 
         // Assert
         Assert.ContainsSingle(n => n == selfNode, selfNode.GetBaseNodes());
@@ -319,6 +405,12 @@ public class AddDerivedTests
         Assert.IsEmpty(selfPartition.GetDerivedNodes());
         Assert.ContainsSingle(n => n == selfPartition, selfPartition.CollectBasePartitions());
         Assert.ContainsSingle(n => n.Derived == selfPartition, selfPartition.CollectDerivedPartitions());
+        
+        var notification = observer.AssertOfType<DerivationAddedNotification>(1).First();
+        Assert.AreSame(selfNode, notification.BaseNode);
+        Assert.AreSame(selfNode, notification.DerivedNode);
+        Assert.AreSame(selfPartition, notification.DerivedPartition);
+        Assert.AreSame(derivation, notification.Derivation);
     }
 
     [TestMethod]
@@ -327,13 +419,18 @@ public class AddDerivedTests
         // Arrange
         var baseNode = new LinkTestConcept("baseNode");
         IPartitionInstance basePartition = new TestPartition("basePartition") {Links = [baseNode]};
+        var baseObserver = new NotificationObserver();
+        basePartition.GetNotificationSender()!.ConnectTo(baseObserver);
         
         IPartitionInstance derivedPartition = new TestPartition("derivedPartition");
+        var derivedObserver = new NotificationObserver();
+        derivedPartition.GetNotificationSender()!.ConnectTo(derivedObserver);
 
-        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        derivedPartition.SetPartitionDerivation(new TypesystemJava());
         
         // Act
-        baseNode.AddDerived((TestPartition)derivedPartition, new GenericDerivation("typesystem", "cs"));
+        var derivation = new TypesystemJava();
+        baseNode.AddDerived((TestPartition)derivedPartition, derivation);
 
         // Assert
         Assert.IsEmpty(baseNode.GetBaseNodes());
@@ -348,6 +445,14 @@ public class AddDerivedTests
         Assert.IsEmpty(derivedPartition.GetDerivedNodes());
         Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+        
+        var notification = baseObserver.AssertOfType<DerivationAddedNotification>(1).First();
+        Assert.AreSame(baseNode, notification.BaseNode);
+        Assert.AreSame((IWritableNode)derivedPartition, notification.DerivedNode);
+        Assert.AreSame(derivedPartition, notification.DerivedPartition);
+        Assert.AreSame(derivation, notification.Derivation);
+        
+        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationAddedNotification>(1).First());
     }
 
     [TestMethod]
@@ -355,14 +460,19 @@ public class AddDerivedTests
     {
         // Arrange
         IPartitionInstance basePartition = new TestPartition("basePartition");
+        var baseObserver = new NotificationObserver();
+        basePartition.GetNotificationSender()!.ConnectTo(baseObserver);
         
         var derivedNode =  new LinkTestConcept("derivedNode");
         IPartitionInstance derivedPartition = new TestPartition("derivedPartition") {Links = [derivedNode]};
+        var derivedObserver = new NotificationObserver();
+        derivedPartition.GetNotificationSender()!.ConnectTo(derivedObserver);
 
-        derivedPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        derivedPartition.SetPartitionDerivation(new TypesystemJava());
         
         // Act
-        ((TestPartition)basePartition).AddDerived(derivedNode, new GenericDerivation("typesystem", "cs"));
+        var derivation = new TypesystemJava();
+        ((TestPartition)basePartition).AddDerived(derivedNode, derivation);
 
         // Assert
         Assert.IsEmpty(basePartition.GetBaseNodes());
@@ -377,6 +487,14 @@ public class AddDerivedTests
         Assert.IsEmpty(derivedPartition.GetDerivedNodes());
         Assert.ContainsSingle(n => n == basePartition, derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+        
+        var notification = baseObserver.AssertOfType<DerivationAddedNotification>(1).First();
+        Assert.AreSame((IWritableNode)basePartition, notification.BaseNode);
+        Assert.AreSame(derivedNode, notification.DerivedNode);
+        Assert.AreSame(derivedPartition, notification.DerivedPartition);
+        Assert.AreSame(derivation, notification.Derivation);
+        
+        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationAddedNotification>(1).First());
     }
 
     [TestMethod]
@@ -385,16 +503,25 @@ public class AddDerivedTests
         // Arrange
         IPartitionInstance selfPartition = new TestPartition("derivedPartition");
 
-        selfPartition.SetPartitionDerivation(new GenericDerivation("typesystem", "cs"));
+        selfPartition.SetPartitionDerivation(new TypesystemJava());
+        var observer = new NotificationObserver();
+        selfPartition.GetNotificationSender()!.ConnectTo(observer);
         
         // Act
-        ((TestPartition)selfPartition).AddDerived((TestPartition)selfPartition, new GenericDerivation("typesystem", "cs"));
+        var derivation = new TypesystemJava();
+        ((TestPartition)selfPartition).AddDerived((TestPartition)selfPartition, derivation);
 
         // Assert
         Assert.ContainsSingle(n => n == selfPartition, selfPartition.GetDerivedNodes());
         Assert.ContainsSingle(n => n.Derived == selfPartition, selfPartition.CollectDerivedPartitions());
         Assert.ContainsSingle(n => n == selfPartition, selfPartition.GetBaseNodes());
         Assert.ContainsSingle(n => n == selfPartition, selfPartition.CollectBasePartitions());
+        
+        var notification = observer.AssertOfType<DerivationAddedNotification>(1).First();
+        Assert.AreSame((IWritableNode)selfPartition, notification.BaseNode);
+        Assert.AreSame((IWritableNode)selfPartition, notification.DerivedNode);
+        Assert.AreSame(selfPartition, notification.DerivedPartition);
+        Assert.AreSame(derivation, notification.Derivation);
     }
 
     [TestMethod]
@@ -432,6 +559,8 @@ public class AddDerivedTests
         IPartitionInstance derivedPartition = new TestPartition("derivedPartition") {Links = [derivedNode]};
         
         derivedPartition.SetPartitionDerivation(new GenericDerivation("A", "cs"));
+        var derivedObserver = new NotificationObserver();
+        derivedPartition.GetNotificationSender()!.ConnectTo(derivedObserver);
 
         // Act
         Assert.ThrowsExactly<DerivationMismatchException>(() => baseNode.AddDerived(derivedNode, new GenericDerivation("B", "cs")));
@@ -447,8 +576,9 @@ public class AddDerivedTests
         Assert.IsEmpty(derivedPartition.GetDerivedNodes());
         Assert.IsEmpty(derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
+        
+        Assert.IsEmpty(derivedObserver.Notifications);
     }
-
 
     [TestMethod]
     public void Partition_ResetDerivation_Mismatch()

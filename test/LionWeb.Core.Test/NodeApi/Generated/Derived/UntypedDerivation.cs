@@ -28,7 +28,7 @@ internal record TypesystemCs : ITypedDerivation<TestAnnotation>
     public string Flavor => "cs";
 }
 
-internal record TypesystemJava : ITypedDerivation<TestAnnotation>
+internal record TypesystemJava : ITypedDerivation<IReadableNode>
 {
     public string Kind => "typesystem";
     public string Flavor => "java";
