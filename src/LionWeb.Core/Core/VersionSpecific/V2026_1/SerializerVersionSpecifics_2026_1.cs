@@ -20,6 +20,7 @@ namespace LionWeb.Core.VersionSpecific.V2026_1;
 using M1;
 using M2;
 using M3;
+using Serialization;
 using System.Text.Json.Nodes;
 
 internal class SerializerVersionSpecifics_2026_1 : SerializerVersionSpecificsBase
@@ -62,4 +63,11 @@ internal class SerializerVersionSpecifics_2026_1 : SerializerVersionSpecificsBas
         };
         return KeyValuePair.Create(key, value);
     }
+
+    public override ResolveInfo ConcatPredefinedResolveInfo(IKeyed target, string prefix) =>
+        prefix + target switch
+        {
+            Feature f => f.GetFeatureClassifier().Name + ".",
+            _ => SerializationConstants.Empty
+        } + target.Name;
 }

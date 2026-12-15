@@ -32,4 +32,7 @@ internal class SerializerVersionSpecifics_2023_1 : SerializerVersionSpecificsBas
             int or bool or string => ConvertPrimitiveType(value),
             _ => _handler?.UnknownDatatype(node, property, value)
         };
+
+    public override ResolveInfo ConcatPredefinedResolveInfo(IKeyed target, string prefix) =>
+        target.Key;
 }

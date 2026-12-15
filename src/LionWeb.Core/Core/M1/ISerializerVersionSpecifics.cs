@@ -50,7 +50,12 @@ public interface ISerializerVersionSpecifics : IVersionSpecifics
     SerializedProperty SerializeProperty(IReadableNode node, Feature property, object? value);
     
     /// Converts <paramref name="value"/> from <paramref name="node"/>'s <paramref name="property"/> to the string representation as used in a <see cref="SerializeProperty"/>.
-    public PropertyValue? ConvertDatatype(IReadableNode node, Feature property, object? value);
+    PropertyValue? ConvertDatatype(IReadableNode node, Feature property, object? value);
+
+    /// <summary>
+    /// Creates the ResolveInfo for <paramref name="target"/>s from pre-defined languages. 
+    /// </summary>
+    ResolveInfo ConcatPredefinedResolveInfo(IKeyed target, string prefix);
 }
 
 internal abstract class SerializerVersionSpecificsBase : ISerializerVersionSpecifics
@@ -106,4 +111,6 @@ internal abstract class SerializerVersionSpecificsBase : ISerializerVersionSpeci
         string @string => @string,
         _ => value.ToString()
     };
+
+    public abstract ResolveInfo ConcatPredefinedResolveInfo(IKeyed target, string prefix);
 }

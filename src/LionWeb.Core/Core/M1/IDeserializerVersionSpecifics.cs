@@ -48,6 +48,12 @@ public interface IDeserializerVersionSpecifics : IVersionSpecifics
     /// Converts the low-level string representation <paramref name="value"/> of <paramref name="property"/> into the internal LionWeb-C# representation.
     /// <seealso cref="Deserializer.DeserializeProperties"/>
     object? ConvertDatatype(IReadableNode node, Feature property, LanguageEntity datatype, PropertyValue? value);
+
+    /// <summary>
+    /// Tries to resolve <paramref name="resolveInfo"/> in pre-defined languages.
+    /// </summary>
+    /// <returns><see langword="true"/> if this method <i>should</i> be able to resolve <paramref name="resolveInfo"/>; <see langword="false"/> otherwise.</returns>
+    bool TryResolvePredefinedResolveInfo(ResolveInfo resolveInfo, out IKeyed? resolvedTarget);
 }
 
 internal abstract class DeserializerVersionSpecificsBase<T, H>(
@@ -96,4 +102,11 @@ internal abstract class DeserializerVersionSpecificsBase<T, H>(
 
         return _handler.UnknownEnumerationLiteral(value, enumeration, property, nodeId);
     }
+
+    public abstract bool TryResolvePredefinedResolveInfo(ResolveInfo resolveInfo, out IKeyed? resolvedTarget);
+
+    protected static IEnumerable<(ResolveInfo, IKeyed)> CollectPredefinedResolveInfos(Language language, string prefix) => language
+        .Descendants(n => true, true, false)
+        .OfType<IKeyed>()
+        .Select(k => (prefix + (k is Feature f ? f.GetFeatureClassifier().Name + "." + k.Name : k.Name), k));
 }

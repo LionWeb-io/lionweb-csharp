@@ -120,4 +120,11 @@ internal class DeserializerVersionSpecifics_2026_1<T, H>(
         return _handler.UnknownDatatype(jsonObject.ToString(), sdt, property, node) as
             IStructuredDataTypeInstance;
     }
+
+    protected static readonly Dictionary<ResolveInfo, IKeyed> _predefinedResolveInfos = CollectPredefinedResolveInfos(LionCoreLanguage_2026_1.Instance, ILionCoreLanguage.ResolveInfoPrefix)
+        .Concat(CollectPredefinedResolveInfos(BuiltInsLanguage_2026_1.Instance, IBuiltInsLanguage.ResolveInfoPrefix))
+        .ToDictionary();
+
+    public override bool TryResolvePredefinedResolveInfo(ResolveInfo resolveInfo, out IKeyed? resolvedTarget) =>
+        _predefinedResolveInfos.TryGetValue(resolveInfo, out resolvedTarget);
 }
