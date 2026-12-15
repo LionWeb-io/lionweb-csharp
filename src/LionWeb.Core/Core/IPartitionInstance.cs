@@ -59,7 +59,7 @@ public interface IPartitionInstance : IConceptInstance
             .SelectMany(n => n.GetDerivationRelations().Where(r => r.Base == n))
             .Select(r => (partition: r.Derived.GetPartition(), r.Derivation))
             .Where(p => p.partition is not null)
-            .Select(p => IDerivedRelation.Create(this, p.partition!, p.Derivation))
+            .Select(p => p.Derivation.ToDerivationRelation(p.partition!, this))
             .Distinct();
 
     /// <summary>

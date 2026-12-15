@@ -37,12 +37,7 @@ public abstract partial class NodeBase
     /// <inheritdoc />
     bool IWritableNode.AddDerivedRaw<Tderived>(Tderived derived, IDerivation derivation)
     {
-        if (derivation is ITypedDerivation typedDerivation && !typedDerivation.Type.IsInstanceOfType(derived))
-            return false;
-
-        IDerivedRelation derivedRelation = derivation is ITypedDerivation<Tderived> typed
-            ? IDerivedRelation.Create(this, derived, typed)
-            : IDerivedRelation.Create(this, derived, derivation);
+        var derivedRelation = derivation.ToDerivationRelation(derived, this);
 
         return derived.AddDerivationRelation(derivedRelation)
                && ((IWritableNode)this).AddDerivationRelation(derivedRelation);

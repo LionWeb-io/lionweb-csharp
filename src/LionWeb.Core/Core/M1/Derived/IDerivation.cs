@@ -24,16 +24,23 @@ public interface IDerivation
 {
     NodeId Kind { get; }
     NodeId? Flavor { get; }
+
+    protected internal IDerivedRelation ToDerivationRelation(IReadableNode derivedNode, IReadableNode? baseNode, NodeId? baseNodeId = null);
 }
 
-public interface ITypedDerivation : IDerivation
+public interface IDerivation<T> : IDerivation where T : IReadableNode
 {
-    Type Type { get; }
+    IDerivedRelation IDerivation.ToDerivationRelation(IReadableNode derivedNode, IReadableNode? baseNode, NodeId? baseNodeId)
+    {
+        if (derivedNode is T t)
+            return ToDerivationRelation(t, baseNode, baseNodeId);
+
+        throw new DerivationMismatchException(derivedNode, this, null);
+    }
+
+    /// <inheritdoc cref="IDerivation.ToDerivationRelation"/>
+    protected internal virtual IDerivedRelation<T> ToDerivationRelation(T derivedNode, IReadableNode? baseNode, NodeId? baseNodeId = null) =>
+        new DerivedRelation<T>(derivedNode, this, baseNodeId ?? baseNode?.GetId(), baseNode);
 }
 
-public interface ITypedDerivation<T> : ITypedDerivation  where T : IReadableNode
-{
-    Type ITypedDerivation.Type => typeof(T);
-}
-
-public record struct GenericDerivation(NodeId Kind, NodeId? Flavor) : ITypedDerivation<IReadableNode>;
+public record struct GenericDerivation(NodeId Kind, NodeId? Flavor) : IDerivation<IReadableNode>;

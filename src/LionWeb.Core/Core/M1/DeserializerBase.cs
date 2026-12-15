@@ -412,10 +412,10 @@ public abstract class DeserializerBase<T, H> : IDeserializer<T>
                 return;
         }
 
-        var derivedPartition = derivedNode.GetPartition();
+        var derivedPartition = writableDerivedNode.GetPartition();
         var derivation = derivedPartition is not null
-            ? derivedPartition.GetPartitionDerivation() ?? _handler.MissingPartitionDerivation(derivedNode, derivedPartition)
-            : _handler.MissingPartitionDerivation(derivedNode, null);
+            ? derivedPartition.GetPartitionDerivation() ?? _handler.MissingPartitionDerivation(writableDerivedNode, derivedPartition)
+            : _handler.MissingPartitionDerivation(writableDerivedNode, null);
 
         if (derivation is null)
             return;
@@ -424,14 +424,19 @@ public abstract class DeserializerBase<T, H> : IDeserializer<T>
         {
             var baseNode = FindDerivedBase(baseNodeId);
 
-            if (baseNode is not IWritableNode writableBaseNode)
+            var relation = derivation.ToDerivationRelation(writableDerivedNode, baseNode, baseNodeId);
+            if (baseNode is not IWritableNode)
             {
-                writableBaseNode = _handler.InvalidBaseNode(derivedNode, baseNode, baseNodeId);
-                if (writableBaseNode is null)
-                    continue;
+                relation = _handler.InvalidBaseNode(writableDerivedNode, derivation, baseNode, baseNodeId, relation);
             }
 
-            writableBaseNode.AddDerived(writableDerivedNode, derivation);
+            if (relation is null)
+                continue;
+
+            if (relation.Base is IWritableNode b)
+                b.AddDerivationRelation(relation);
+            
+            writableDerivedNode.AddDerivationRelation(relation);
         }
     }
     

@@ -257,7 +257,7 @@ public interface IDeserializerHandler
     /// <param name="node">Node that cannot receive new references.</param>
     void InvalidReference(IReadableNode node);
 
-    IWritableNode? InvalidDerivedNode(IReadableNode node);
-    IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId);
-    IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition);
+    IWritableNode? InvalidDerivedNode(IReadableNode node) => null;
+    IDerivedRelation? InvalidBaseNode(IReadableNode derivedNode, IDerivation derivation, IReadableNode? baseNode, NodeId baseNodeId, IDerivedRelation? derivedRelation) => null;
+    IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition) => null;
 }

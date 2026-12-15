@@ -17,18 +17,22 @@
 
 namespace LionWeb.Core.Test.NodeApi.Generated.Derived;
 
-using M1.Derived;
 using Languages.Generated.V2024_1.TestLanguage;
+using M1.Derived;
 
-internal record UntypedDerivation(string Kind, string? Flavor) : IDerivation;
+internal record UntypedDerivation(string Kind, string? Flavor) : IDerivation
+{
+    IDerivedRelation IDerivation.ToDerivationRelation(IReadableNode derivedNode, IReadableNode? baseNode, string? baseNodeId = null) =>
+        new DerivedRelation(derivedNode, this, baseNodeId ?? baseNode?.GetId(), baseNode);
+}
 
-internal record TypesystemCs : ITypedDerivation<TestAnnotation>
+internal record TypesystemCs : IDerivation<TestAnnotation>
 {
     public string Kind => "typesystem";
     public string Flavor => "cs";
 }
 
-internal record TypesystemJava : ITypedDerivation<IReadableNode>
+internal record TypesystemJava : IDerivation<IReadableNode>
 {
     public string Kind => "typesystem";
     public string Flavor => "java";

@@ -136,7 +136,7 @@ public interface IWritableNode : IReadableNode
     /// </summary>
     /// <exception cref="DerivationMismatchException">If
     /// <list type="bullet">
-    /// <item><paramref name="derived"/> doesn't fit to <paramref name="derivation"/> of type <see cref="ITypedDerivation"/></item>
+    /// <item><paramref name="derived"/> doesn't fit to <paramref name="derivation"/> of type <see cref="IDerivation{T}"/></item>
     /// <item><paramref name="derived"/>'s <see cref="M1Extensions.GetPartition">partition</see>'s <see cref="IPartitionInstance.GetPartitionDerivation">derivation</see> doesn't fit <paramref name="derivation"/></item>
     /// <item><paramref name="derived"/> already serves as derived node for a <see cref="IDerivation"/> that doesn't fit <paramref name="derivation"/></item>
     /// </list>

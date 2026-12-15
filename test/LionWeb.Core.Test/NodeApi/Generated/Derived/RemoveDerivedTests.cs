@@ -110,13 +110,13 @@ public class RemoveDerivedTests
         Assert.IsEmpty(derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
         
-        var notification = baseObserver.AssertOfType<DerivationRemovedNotification>(1).First();
+        var notification = baseObserver.AssertOfType<DerivationDeletedNotification>(1).First();
         Assert.AreSame(baseNode, notification.BaseNode);
         Assert.AreSame(derivedNode, notification.DerivedNode);
         Assert.AreSame(derivedPartition, notification.DerivedPartition);
         Assert.AreSame(derivation, notification.Derivation);
         
-        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationRemovedNotification>(1).First());
+        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationDeletedNotification>(1).First());
     }
 
     [TestMethod]
@@ -217,13 +217,13 @@ public class RemoveDerivedTests
         Assert.ContainsSingle(n => n == basePartitionB, derivedPartition.CollectBasePartitions());
         Assert.IsEmpty(derivedPartition.CollectDerivedPartitions());
         
-        var notification = baseObserverA.AssertOfType<DerivationRemovedNotification>(1).First();
+        var notification = baseObserverA.AssertOfType<DerivationDeletedNotification>(1).First();
         Assert.AreSame(baseNodeA, notification.BaseNode);
         Assert.AreSame(derivedNode, notification.DerivedNode);
         Assert.AreSame(derivedPartition, notification.DerivedPartition);
         Assert.AreSame(derivation, notification.Derivation);
         
-        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationRemovedNotification>(1).First());
+        Assert.AreSame(notification, derivedObserver.AssertOfType<DerivationDeletedNotification>(1).First());
         
         Assert.IsEmpty(baseObserverB.Notifications);
     }

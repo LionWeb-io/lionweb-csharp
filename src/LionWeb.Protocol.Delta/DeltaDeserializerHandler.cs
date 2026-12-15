@@ -19,6 +19,7 @@ namespace LionWeb.Protocol.Delta;
 
 using Core;
 using Core.M1;
+using Core.M1.Derived;
 using Core.M3;
 
 /// <summary>
@@ -28,7 +29,10 @@ using Core.M3;
 /// <remarks>In the context of delta protocol, this enables replacing a node in a model
 /// with a new node with the same id, which results in a valid model.</remarks>
 /// <param name="unresolvedReferencesManager">Optional <see cref="UnresolvedReferencesManager"/> to report unresolved references to.</param>
-public class DeltaDeserializerHandler(UnresolvedReferencesManager? unresolvedReferencesManager = null) : DeserializerExceptionHandler
+public class DeltaDeserializerHandler(
+    UnresolvedReferencesManager? unresolvedReferencesManager = null,
+    UnresolvedDerivationsManager? unresolvedDerivationsManager = null
+    ) : DeserializerExceptionHandler
 {
     /// <inheritdoc/>
     public override bool SkipDeserializingDependentNode(NodeId id) =>
@@ -38,4 +42,8 @@ public class DeltaDeserializerHandler(UnresolvedReferencesManager? unresolvedRef
     public override IReferenceTarget? UnresolvableReferenceTarget(IReferenceTarget target,
         Feature reference, IReadableNode parent) =>
         unresolvedReferencesManager?.RegisterUnresolvedReference((IWritableNode)parent, reference, target);
+
+    /// <inheritdoc />
+    public override IDerivedRelation? InvalidBaseNode(IReadableNode derivedNode, IDerivation derivation, IReadableNode? baseNode, NodeId baseNodeId, IDerivedRelation? derivedRelation) =>
+        derivedRelation == null ? null : unresolvedDerivationsManager?.RegisterUnresolvedDerivations(derivedRelation);
 }

@@ -96,7 +96,7 @@ public record DerivationAddedNotification(
     public override IWritableNode ContextNode => BaseNode;
 }
 
-public record DerivationRemovedNotification(
+public record DerivationDeletedNotification(
     IWritableNode BaseNode,
     IWritableNode DerivedNode,
     IDerivation Derivation,

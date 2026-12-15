@@ -103,8 +103,8 @@ public class DeserializerDelegatingHandler(IDeserializerHandler delegateHandler)
         delegateHandler.InvalidDerivedNode(node);
 
     /// <inheritdoc />
-    public IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId) =>
-        delegateHandler.InvalidBaseNode(derivedNode, baseNode, baseNodeId);
+    public IDerivedRelation? InvalidBaseNode(IReadableNode derivedNode, IDerivation derivation, IReadableNode? baseNode, NodeId baseNodeId, IDerivedRelation? derivedRelation) => 
+        delegateHandler.InvalidBaseNode(derivedNode, derivation, baseNode, baseNodeId, derivedRelation);
 
     /// <inheritdoc />
     public IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition) =>

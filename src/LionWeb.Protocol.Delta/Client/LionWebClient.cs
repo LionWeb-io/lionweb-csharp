@@ -55,14 +55,20 @@ public class LionWebClient : LionWebClientBase<IDeltaContent>
     ) : base(lionWebVersion, languages, name, forest, connector)
     {
         var unresolvedReferencesManager = new UnresolvedReferencesManager();
+        var unresolvedDerivationsManager = new UnresolvedDerivationsManager();
 
         _deserializerBuilder = new DeserializerBuilder()
             .WithLionWebVersion(lionWebVersion)
             .WithLanguages(languages)
             .WithLanguageReferences()
-            .WithHandler(new DeltaDeserializerHandler(unresolvedReferencesManager));
+            .WithHandler(new DeltaDeserializerHandler(unresolvedReferencesManager, unresolvedDerivationsManager));
 
-        forest.GetNotificationSender()?.ConnectTo(unresolvedReferencesManager);
+        var notificationSender = forest.GetNotificationSender();
+        if (notificationSender != null)
+        {
+            notificationSender.ConnectTo(unresolvedReferencesManager);
+            notificationSender.ConnectTo(unresolvedDerivationsManager);
+        }
 
         SharedKeyedMap sharedKeyedMap = SharedKeyedMapBuilder.BuildSharedKeyMap(languages);
 

@@ -22,19 +22,13 @@ namespace LionWeb.Core.M1.Derived;
 /// </summary>
 public interface IDerivedRelation
 {
-    IReadableNode? Base { get; } 
+    IReadableNode? Base { get; protected internal set; }
     IReadableNode Derived { get; }
-    
+
     NodeId BaseId { get; }
     NodeId DerivedId { get; }
-    
-    IDerivation Derivation { get; }
 
-    static IDerivedRelation Create(IReadableNode @base, IReadableNode derived, IDerivation derivation) =>
-        new DerivedRelation(@base, derived, derivation);
-    
-    static IDerivedRelation<T> Create<T>(IReadableNode @base, T derived, ITypedDerivation<T> derivation) where T : IReadableNode =>
-        new DerivedRelation<T>(@base, derived, derivation);
+    IDerivation Derivation { get; }
 }
 
 public interface IDerivedRelation<T> : IDerivedRelation where T : IReadableNode
@@ -43,31 +37,50 @@ public interface IDerivedRelation<T> : IDerivedRelation where T : IReadableNode
     new T Derived { get; }
 
     IDerivation IDerivedRelation.Derivation => Derivation;
-    new ITypedDerivation<T> Derivation { get; }
+    new IDerivation<T> Derivation { get; }
 }
 
 public record DerivedRelation : IDerivedRelation
 {
-    public DerivedRelation(IReadableNode Base, IReadableNode Derived, IDerivation Derivation)
+    private IReadableNode? _base;
+
+    public DerivedRelation(IReadableNode Base, IReadableNode Derived, IDerivation Derivation) : this(Derived, Derivation, Base.GetId(), Base)
     {
-        this.Base = Base;
-        this.BaseId = Base.GetId();
-        this.Derived = Derived;
-        this.Derivation = Derivation;
     }
 
-    public DerivedRelation(NodeId BaseId, IReadableNode Derived, IDerivation Derivation)
+    public DerivedRelation(NodeId BaseId, IReadableNode Derived, IDerivation Derivation) : this(Derived, Derivation, BaseId, null)
     {
+    }
+
+    public DerivedRelation(IReadableNode Derived, IDerivation Derivation, NodeId BaseId, IReadableNode? Base)
+    {
+        this.Base = Base;
         this.BaseId = BaseId;
         this.Derived = Derived;
         this.Derivation = Derivation;
     }
 
-    /// <inheritdoc />
-    public IReadableNode? Base { get; }
+    /// <inheritdoc cref="IDerivedRelation.Base" />
+    public IReadableNode? Base
+    {
+        get => _base;
+        protected internal set
+        {
+            _base = value;
+            if (_base != null)
+                BaseId = _base.GetId();
+        }
+    }
 
     /// <inheritdoc />
-    public NodeId BaseId { get; }
+    IReadableNode? IDerivedRelation.Base
+    {
+        get => Base;
+        set => Base = value;
+    }
+
+    /// <inheritdoc />
+    public NodeId BaseId { get; protected internal set; }
 
     /// <inheritdoc />
     public IReadableNode Derived { get; }
@@ -81,26 +94,45 @@ public record DerivedRelation : IDerivedRelation
 
 public record DerivedRelation<T> : IDerivedRelation<T> where T : IReadableNode
 {
-    public DerivedRelation(IReadableNode Base, T Derived, ITypedDerivation<T> Derivation)
+    private IReadableNode? _base;
+
+    public DerivedRelation(IReadableNode Base, T Derived, IDerivation<T> Derivation) : this(Derived, Derivation, Base.GetId(), Base)
     {
-        this.Base = Base;
-        this.BaseId = Base.GetId();
-        this.Derived = Derived;
-        this.Derivation = Derivation;
     }
 
-    public DerivedRelation(NodeId BaseId, T Derived, ITypedDerivation<T> Derivation)
+    public DerivedRelation(NodeId BaseId, T Derived, IDerivation<T> Derivation) : this(Derived, Derivation, BaseId, null)
     {
+    }
+
+    public DerivedRelation(T Derived, IDerivation<T> Derivation, NodeId BaseId, IReadableNode? Base)
+    {
+        this.Base = Base;
         this.BaseId = BaseId;
         this.Derived = Derived;
         this.Derivation = Derivation;
     }
 
-    /// <inheritdoc />
-    public IReadableNode? Base { get; }
+    /// <inheritdoc cref="IDerivedRelation.Base" />
+    public IReadableNode? Base
+    {
+        get => _base;
+        protected internal set
+        {
+            _base = value;
+            if (_base != null)
+                BaseId = _base.GetId();
+        }
+    }
 
     /// <inheritdoc />
-    public NodeId BaseId { get; }
+    IReadableNode? IDerivedRelation.Base
+    {
+        get => Base;
+        set => Base = value;
+    }
+
+    /// <inheritdoc />
+    public NodeId BaseId { get; protected internal set; }
 
     /// <inheritdoc />
     public T Derived { get; }
@@ -109,5 +141,5 @@ public record DerivedRelation<T> : IDerivedRelation<T> where T : IReadableNode
     public NodeId DerivedId => Derived.GetId();
 
     /// <inheritdoc />
-    public ITypedDerivation<T> Derivation { get; }
+    public IDerivation<T> Derivation { get; }
 }

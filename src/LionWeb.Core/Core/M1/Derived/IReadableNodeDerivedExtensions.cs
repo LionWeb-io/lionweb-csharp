@@ -36,7 +36,7 @@ public static class IReadableNodeDerivedExtensions
             .Select(r => r.Derived);
     }
 
-    public static IEnumerable<T> GetDerivedNodes<T>(this IReadableNode self, ITypedDerivation<T> derivation) where T : IReadableNode =>
+    public static IEnumerable<T> GetDerivedNodes<T>(this IReadableNode self, IDerivation<T> derivation) where T : IReadableNode =>
         self.GetDerivationRelations()
             .OfType<IDerivedRelation<T>>()
             .Where(r => r.Derivation.Equals(derivation) && r.Base == self)

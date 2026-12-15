@@ -184,7 +184,7 @@ public class DeserializerIgnoringHandler : IDeserializerHandler
     }
 
     /// <inheritdoc />
-    public IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId)
+    public IDerivedRelation? InvalidBaseNode(IReadableNode derivedNode, IDerivation derivation, IReadableNode? baseNode, NodeId baseNodeId, IDerivedRelation? derivedRelation)
     {
         LogMessage($"Skip installing base node {baseNodeId} for derived node {derivedNode.GetId()} because base node's type {baseNode?.GetType().Name} is unsupported");
         return null;

@@ -38,7 +38,7 @@ public class DerivationRemovedEmitter(INotifiableNode nodeBase, IWritableNode de
             return;
 
         var derivedPartition = _derived.GetPartition();
-        var notification = new DerivationRemovedNotification(BaseNode, _derived, _derivation, derivedPartition, GetNotificationId());
+        var notification = new DerivationDeletedNotification(BaseNode, _derived, _derivation, derivedPartition, GetNotificationId());
         ProduceNotification(notification);
         if (derivedPartition is not null && derivedPartition != DestinationPartition)
             derivedPartition.GetNotificationProducer()?.ProduceNotification(notification);

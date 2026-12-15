@@ -140,7 +140,7 @@ public class DeserializerExceptionHandler : IDeserializerHandler
         throw new DeserializerException($"Invalid derived node with id={node.GetId()}");
 
     /// <inheritdoc />
-    public IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId) =>
+    public virtual IDerivedRelation? InvalidBaseNode(IReadableNode derivedNode, IDerivation derivation, IReadableNode? baseNode, NodeId baseNodeId, IDerivedRelation? derivedRelation) =>
         throw new DeserializerException($"Invalid base node with id={baseNodeId} of derived node with id={derivedNode.GetId()}");
 
     /// <inheritdoc />

@@ -174,31 +174,6 @@ public class OldDeserializerIgnoringHandler : IDeserializerHandler
         return true;
     }
 
-    #region Derived nodes
-
-    /// <inheritdoc />
-    public IWritableNode? InvalidDerivedNode(IReadableNode node)
-    {
-        LogMessage($"Skip installing base nodes of derived node {node.GetId()} because its type {node.GetType().Name} is unsupported");
-        return null;
-    }
-
-    /// <inheritdoc />
-    public IWritableNode? InvalidBaseNode(IReadableNode derivedNode, IReadableNode? baseNode, NodeId baseNodeId)
-    {
-        LogMessage($"Skip installing base node {baseNodeId} for derived node {derivedNode.GetId()} because base node's type {baseNode?.GetType().Name} is unsupported");
-        return null;
-    }
-
-    /// <inheritdoc />
-    public IDerivation? MissingPartitionDerivation(IReadableNode derivedNode, IPartitionInstance? derivedPartition)
-    {
-        LogMessage($"Skip installing base nodes of derived node {derivedNode.GetId()} because it's partition {derivedPartition?.GetId()} doesn't define a derivation");
-        return null;
-    }
-
-    #endregion
-
     /// Writes <paramref name="message"/> to the appropriate logging facility.
     protected virtual void LogMessage(string message) =>
         Console.WriteLine(message);
