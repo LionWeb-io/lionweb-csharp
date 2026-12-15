@@ -466,7 +466,7 @@ public static class M1Extensions
     }
 
     /// <summary>
-    /// Returns the highest ancestor that's a <see cref="IPartitionInstance"/>, might be <paramref name="self"/>.
+    /// Returns the nearest ancestor that's a <see cref="IPartitionInstance"/>, might be <paramref name="self"/>.
     /// It's NOT guaranteed that the returned node is also the root,
     /// i.e. the returned node MAY have a <see cref="IReadableNode.GetParent">parent</see>.
     /// </summary>
@@ -476,13 +476,14 @@ public static class M1Extensions
     {
         HashSet<IReadableNode> visited = [];
         var currentParent = self;
-        while(currentParent is not null and not IPartitionInstance)
+        while (currentParent is not null and not IPartitionInstance)
         {
             if (!visited.Add(currentParent))
             {
                 throw new TreeShapeException(self,
-                    $"{self.GetId()} contains itself as ancestor: [{string.Join(",", visited.Select(a => a.GetId()))}]");
+                    $"{self.GetId()} ancestors form a containment cycle: [{string.Join(",", visited.Select(a => a.GetId()))}]");
             }
+
             currentParent = currentParent.GetParent();
         }
 
