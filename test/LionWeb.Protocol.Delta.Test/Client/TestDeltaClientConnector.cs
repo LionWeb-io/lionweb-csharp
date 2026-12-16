@@ -23,7 +23,7 @@ using Delta.Client;
 using Delta.Repository;
 using Message;
 
-class TestDeltaClientConnector : IDeltaClientConnector, IDeltaRepositoryClient
+public class TestDeltaClientConnector : IDeltaClientConnector, IDeltaRepositoryClient
 {
     private readonly NotificationToDeltaCommandMapper _mapper;
 

@@ -1,0 +1,130 @@
+{
+  "serializationFormatVersion": "${lionWebVersion}",
+  "languages": [
+    {
+      "key": "TestLanguage",
+      "version": "0"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "partition",
+      "classifier": {
+        "language": "TestLanguage",
+        "version": "0",
+        "key": "TestPartition"
+      },
+      "properties": [
+        {
+          "property": {
+            "language": "LionCore-builtins",
+            "version": "${lionWebVersion}",
+            "key": "LionCore-builtins-INamed-name"
+          },
+          "value": null
+        }
+      ],
+      "containments": [
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "TestPartition-links"
+          },
+          "children": []
+        },
+        {
+          "containment": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "TestPartition-data"
+          },
+          "children": [
+            "c"
+          ]
+        }
+      ],
+      "references": [],
+      "annotations": [],
+      "parent": null
+    },
+    {
+      "id": "c",
+      "classifier": {
+        "language": "TestLanguage",
+        "version": "0",
+        "key": "DataTypeTestConcept"
+      },
+      "properties": [
+        {
+          "property": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "DataTypeTestConcept-enumValue_0_1"
+          },
+          "value": null
+        },
+        {
+          "property": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "DataTypeTestConcept-stringValue_0_1"
+          },
+          "value": null
+        },
+        {
+          "property": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "DataTypeTestConcept-stringValue_1"
+          },
+          "value": null
+        },
+        {
+          "property": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "DataTypeTestConcept-enumValue_1"
+          },
+          "value": null
+        },
+        {
+          "property": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "DataTypeTestConcept-booleanValue_1"
+          },
+          "value": null
+        },
+        {
+          "property": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "DataTypeTestConcept-integerValue_1"
+          },
+          "value": null
+        },
+        {
+          "property": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "DataTypeTestConcept-booleanValue_0_1"
+          },
+          "value": null
+        },
+        {
+          "property": {
+            "language": "TestLanguage",
+            "version": "0",
+            "key": "DataTypeTestConcept-integerValue_0_1"
+          },
+          "value": null
+        }
+      ],
+      "containments": [],
+      "references": [],
+      "annotations": [],
+      "parent": "partition"
+    }
+  ]
+}

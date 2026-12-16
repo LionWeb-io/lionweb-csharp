@@ -1,0 +1,22 @@
+{
+  "messageKind": "ReferenceChanged",
+  "parent": "od",
+  "reference": {
+    "language": "TestLanguage",
+    "version": "0",
+    "key": "LinkTestConcept-reference_1"
+  },
+  "index": 0,
+  "newReference": "line",
+  "newResolveInfo": null,
+  "oldReference": "circle",
+  "oldResolveInfo": null,
+  "sequenceNumber": 1,
+  "originCommands": [
+    {
+      "participationId": "otherParticipation",
+      "commandId": "cmd01"
+    }
+  ],
+  "additionalInfos": []
+}

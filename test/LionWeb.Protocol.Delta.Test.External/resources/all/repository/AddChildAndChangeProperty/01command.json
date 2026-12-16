@@ -1,0 +1,12 @@
+{
+  "messageKind": "ChangeProperty",
+  "node": "partition",
+  "property": {
+    "language": "LionCore-builtins",
+    "version": "${lionWebVersion}",
+    "key": "LionCore-builtins-INamed-name"
+  },
+  "newValue": "Changed partition",
+  "commandId": "cmd01",
+  "additionalInfos": []
+}

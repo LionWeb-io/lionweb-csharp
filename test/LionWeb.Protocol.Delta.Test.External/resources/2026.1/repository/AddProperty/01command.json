@@ -1,0 +1,12 @@
+{
+  "messageKind": "AddProperty",
+  "node": "c",
+  "property": {
+    "language": "LionCore-builtins",
+    "version": "2026.1",
+    "key": "LionCore-builtins-INamed-name"
+  },
+  "newValue": "Hello",
+  "commandId": "cmd01",
+  "additionalInfos": []
+}
