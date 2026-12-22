@@ -798,6 +798,9 @@ public class TestLanguagesDefinitions
         };
 
         var concept = lang.Concept("PrimitiveConcept");
+
+        lang.Concept("PrimitivePartition").IsPartition(true)
+            .Containment("id-contents", "key-contents", "contents").IsMultiple(true).OfType(concept);
         
         CustomType(typeof(CustomType));
         var nested = CustomType(typeof(LionWeb.Build.Languages.SubNamespace.CustomType), "CustomNestedType");

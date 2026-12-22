@@ -9,6 +9,8 @@ using global::LionWeb.Core;
 using global::LionWeb.Core.M2;
 using global::LionWeb.Core.M3;
 using global::LionWeb.Core.Notification;
+using global::LionWeb.Core.Notification.Partition;
+using global::LionWeb.Core.Notification.Pipe;
 using global::LionWeb.Core.Utilities;
 using global::LionWeb.Core.VersionSpecific.V2026_1;
 using global::System;
@@ -52,6 +54,8 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 		_primitiveConcept_intRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-intRequired", PrimitiveConcept, this) { Key = "key-intRequired", Name = "intRequired", Optional = false, Type = Int });
 		_primitiveConcept_stringOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-stringOptional", PrimitiveConcept, this) { Key = "key-stringOptional", Name = "stringOptional", Optional = true, Type = String });
 		_primitiveConcept_stringRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-stringRequired", PrimitiveConcept, this) { Key = "key-stringRequired", Name = "stringRequired", Optional = false, Type = String });
+		_primitivePartition = new(() => new ConceptBase<CustomPrimitiveTypeLangLanguage>("id-PrimitivePartition", this) { Key = "key-PrimitivePartition", Name = "PrimitivePartition", Abstract = false, Partition = true, FeaturesLazy = new(() => [PrimitivePartition_contents]) });
+		_primitivePartition_contents = new(() => new ContainmentBase<CustomPrimitiveTypeLangLanguage>("id-contents", PrimitivePartition, this) { Key = "key-contents", Name = "contents", Optional = false, Multiple = true, Type = PrimitiveConcept });
 		_sdt = new(() => new StructuredDataTypeBase<CustomPrimitiveTypeLangLanguage>("id-Sdt", this) { Key = "key-Sdt", Name = "Sdt", FieldsLazy = new(() => [Sdt_boolField, Sdt_customField, Sdt_enumField]) });
 		_sdt_boolField = new(() => new FieldBase<CustomPrimitiveTypeLangLanguage>("id-boolField", Sdt, this) { Key = "key-boolField", Name = "boolField", Type = Bool });
 		_sdt_customField = new(() => new FieldBase<CustomPrimitiveTypeLangLanguage>("id-customField", Sdt, this) { Key = "key-customField", Name = "customField", Type = CustomNestedType });
@@ -61,7 +65,7 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 	}
 
 	/// <inheritdoc/>
-        public override IReadOnlyList<LanguageEntity> Entities => [Bool, Boolean, CustomEnumType, CustomEqualityType, CustomNestedType, CustomReferenceType, CustomType, Decimal, Int, Integer, PrimitiveConcept, Sdt, String];
+        public override IReadOnlyList<LanguageEntity> Entities => [Bool, Boolean, CustomEnumType, CustomEqualityType, CustomNestedType, CustomReferenceType, CustomType, Decimal, Int, Integer, PrimitiveConcept, PrimitivePartition, Sdt, String];
 	/// <inheritdoc/>
         public override IReadOnlyList<Language> DependsOn => [];
 
@@ -170,6 +174,12 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 	private readonly Lazy<Property> _primitiveConcept_stringRequired;
 	public Property PrimitiveConcept_stringRequired => _primitiveConcept_stringRequired.Value;
 
+	private readonly Lazy<Concept> _primitivePartition;
+	public Concept PrimitivePartition => _primitivePartition.Value;
+
+	private readonly Lazy<Containment> _primitivePartition_contents;
+	public Containment PrimitivePartition_contents => _primitivePartition_contents.Value;
+
 	private readonly Lazy<StructuredDataType> _sdt;
 	public StructuredDataType Sdt => _sdt.Value;
 
@@ -190,6 +200,8 @@ public partial interface ICustomPrimitiveTypeLangFactory : INodeFactory
 {
 	public PrimitiveConcept NewPrimitiveConcept(string id);
 	public PrimitiveConcept CreatePrimitiveConcept();
+	public PrimitivePartition NewPrimitivePartition(string id);
+	public PrimitivePartition CreatePrimitivePartition();
 }
 
 public class CustomPrimitiveTypeLangFactory : AbstractBaseNodeFactory, ICustomPrimitiveTypeLangFactory
@@ -205,6 +217,8 @@ public class CustomPrimitiveTypeLangFactory : AbstractBaseNodeFactory, ICustomPr
 	{
 		if (_language.PrimitiveConcept.EqualsIdentity(classifier))
 			return NewPrimitiveConcept(id);
+		if (_language.PrimitivePartition.EqualsIdentity(classifier))
+			return NewPrimitivePartition(id);
 		throw new UnsupportedClassifierException(classifier);
 	}
 
@@ -224,6 +238,8 @@ public class CustomPrimitiveTypeLangFactory : AbstractBaseNodeFactory, ICustomPr
 
 	public virtual PrimitiveConcept NewPrimitiveConcept(string id) => new(id);
 	public virtual PrimitiveConcept CreatePrimitiveConcept() => NewPrimitiveConcept(GetNewId());
+	public virtual PrimitivePartition NewPrimitivePartition(string id) => new(id);
+	public virtual PrimitivePartition CreatePrimitivePartition() => NewPrimitivePartition(GetNewId());
 }
 
 [LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-PrimitiveConcept")]
@@ -1386,6 +1402,212 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 		if (TryGetStringRequired(out _))
 			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_stringRequired);
 		return result;
+	}
+}
+
+[LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-PrimitivePartition")]
+public partial class PrimitivePartition : ConceptInstanceBase, IPartitionInstance<INode>
+{
+	private bool SetContentsRaw(List<PrimitiveConcept> nodes) => ExchangeChildrenRaw(nodes, WritableContents());
+	private bool AddContentsRaw(PrimitiveConcept? value) => AddChildRaw(value, WritableContents());
+	private bool InsertContentsRaw(int index, PrimitiveConcept? value) => InsertChildRaw(index, value, WritableContents());
+	private bool RemoveContentsRaw(PrimitiveConcept? value) => RemoveChildRaw(value, _contents);
+	private List<PrimitiveConcept>? _contents;
+	private static readonly IReadOnlyList<PrimitiveConcept> _emptyContents = [];
+	private IReadOnlyList<PrimitiveConcept> ReadOnlyContents() => _contents?.AsReadOnly() ?? _emptyContents;
+	private List<PrimitiveConcept> WritableContents() => _contents ??= [];
+	/// <remarks>Required Multiple Containment</remarks>
+    	/// <exception cref = "UnsetFeatureException">If Contents is empty</exception>
+        [LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-contents")]
+	[LionCoreFeature(Kind = LionCoreFeatureKind.Containment, Optional = false, Multiple = true)]
+	public IReadOnlyList<PrimitiveConcept> Contents { get => AsNonEmptyReadOnly(_contents, CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents); init => AddContents(value); }
+
+	/// <remarks>Required Multiple Containment</remarks>
+        public bool TryGetContents([NotNullWhenAttribute(true)] out IReadOnlyList<PrimitiveConcept> contents)
+	{
+		contents = ReadOnlyContents();
+		return contents.Count != 0;
+	}
+
+	/// <remarks>Required Multiple Containment</remarks>
+    	/// <exception cref = "InvalidValueException">If both Contents and nodes are empty</exception>
+        public PrimitivePartition AddContents(IEnumerable<PrimitiveConcept> nodes)
+	{
+		AddRequiredMultipleContainment<PrimitiveConcept>(nodes, CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents, WritableContents(), AddContentsRaw);
+		return this;
+	}
+
+	/// <remarks>Required Multiple Containment</remarks>
+    	/// <exception cref = "InvalidValueException">If both Contents and nodes are empty</exception>
+    	/// <exception cref = "ArgumentOutOfRangeException">If index negative or greater than Contents.Count</exception>
+        public PrimitivePartition InsertContents(int index, IEnumerable<PrimitiveConcept> nodes)
+	{
+		InsertRequiredMultipleContainment<PrimitiveConcept>(index, nodes, CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents, WritableContents(), InsertContentsRaw);
+		return this;
+	}
+
+	/// <remarks>Required Multiple Containment</remarks>
+    	/// <exception cref = "InvalidValueException">If Contents would be empty</exception>
+        public PrimitivePartition RemoveContents(IEnumerable<PrimitiveConcept> nodes)
+	{
+		RemoveRequiredMultipleContainment<PrimitiveConcept>(nodes, CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents, _contents, RemoveContentsRaw);
+		return this;
+	}
+
+	public PrimitivePartition(string id) : base(id)
+	{
+		_notificationProducer = new PartitionNotificationProducer(this);
+	}
+
+	/// <inheritdoc/>
+        public override Concept GetConcept() => CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition;
+	private readonly IPartitionNotificationProducer? _notificationProducer;
+	IPartitionNotificationProducer? IPartitionInstance.GetNotificationProducer() => _notificationProducer;
+	/// <inheritdoc/>
+        public INotificationSender? GetNotificationSender() => _notificationProducer;
+	/// <inheritdoc/>
+        protected override bool GetInternal(Feature? feature, out object? result)
+	{
+		if (base.GetInternal(feature, out result))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(feature))
+		{
+			result = Contents;
+			return true;
+		}
+
+		return false;
+	}
+
+	protected override bool TryGetContainmentsRaw(Containment feature, out IReadOnlyList<IReadableNode> result)
+	{
+		if (base.TryGetContainmentsRaw(feature, out result))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(feature))
+		{
+			result = ReadOnlyContents();
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <inheritdoc/>
+        protected override bool SetInternal(Feature? feature, object? value)
+	{
+		if (base.SetInternal(feature, value))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(feature))
+		{
+			SetRequiredMultipleContainment<PrimitiveConcept>(value, CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents, WritableContents(), SetContentsRaw);
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <inheritdoc/>
+        public override IEnumerable<Feature> CollectAllSetFeatures()
+	{
+		List<Feature> result = base.CollectAllSetFeatures().ToList();
+		if (TryGetContents(out _))
+			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents);
+		return result;
+	}
+
+	protected override bool AddContainmentsRaw(Containment feature, IWritableNode value)
+	{
+		if (base.AddContainmentsRaw(feature, value))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(feature) && value is LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.PrimitiveConcept v0)
+			return AddContentsRaw(v0);
+		return false;
+	}
+
+	protected override bool InsertContainmentsRaw(Containment feature, int index, IWritableNode value)
+	{
+		if (base.InsertContainmentsRaw(feature, index, value))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(feature) && value is LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.PrimitiveConcept v0)
+			return InsertContentsRaw(index, v0);
+		return false;
+	}
+
+	protected override bool RemoveContainmentsRaw(Containment feature, IWritableNode value)
+	{
+		if (base.RemoveContainmentsRaw(feature, value))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(feature) && value is LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.PrimitiveConcept v0)
+			return RemoveContentsRaw(v0);
+		return false;
+	}
+
+	/// <inheritdoc/>
+        protected override bool AddInternal(Link? link, IEnumerable<IReadableNode> value)
+	{
+		if (base.AddInternal(link, value))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(link))
+		{
+			AddContents(CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.AsNodes<LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.PrimitiveConcept>(value));
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <inheritdoc/>
+        protected override bool InsertInternal(Link? link, int index, IEnumerable<IReadableNode> value)
+	{
+		if (base.InsertInternal(link, index, value))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(link))
+		{
+			InsertContents(index, CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.AsNodes<LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.PrimitiveConcept>(value));
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <inheritdoc/>
+        protected override bool RemoveInternal(Link? link, IEnumerable<IReadableNode> value)
+	{
+		if (base.RemoveInternal(link, value))
+			return true;
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(link))
+		{
+			RemoveContents(CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.AsNodes<LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.PrimitiveConcept>(value));
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <inheritdoc/>
+        protected override bool DetachChild(INode child, bool notify)
+	{
+		if (base.DetachChild(child, notify))
+			return true;
+		Containment? c = GetContainmentOf(child);
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents.EqualsIdentity(c))
+		{
+			RemoveSelfParent((PrimitiveConcept)child, WritableContents(), CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents, null, notify ? ContainmentRemover<PrimitiveConcept>(CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents) : null);
+			return true;
+		}
+
+		return false;
+	}
+
+	/// <inheritdoc/>
+        public override Containment? GetContainmentOf(INode child)
+	{
+		Containment? result = base.GetContainmentOf(child);
+		if (result != null)
+			return result;
+		if (child is PrimitiveConcept child0 && (_contents?.Contains(child0) ?? false))
+			return CustomPrimitiveTypeLangLanguage.Instance.PrimitivePartition_contents;
+		return null;
 	}
 }
 
