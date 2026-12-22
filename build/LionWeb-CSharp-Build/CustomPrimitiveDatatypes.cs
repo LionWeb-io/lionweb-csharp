@@ -21,8 +21,36 @@ namespace LionWeb.Build.Languages
 
     namespace SubNamespace
     {
-        public readonly struct CustomType(float c, bool d);
+        using System.Text.RegularExpressions;
+
+        public readonly partial struct CustomType(float c, bool d)
+        {
+            public string Serialize() => $"""
+                                          "{c}"-"{d}"
+                                          """;
+
+            public static CustomType? Deserialize(string? s)
+            {
+                if (s is null)
+                    return null;
+
+                var match = Parse().Match(s);
+                if (!match.Success)
+                    return null;
+
+                var cString = match.Groups["c"].Value;
+                var dString = match.Groups["d"].Value;
+                if (float.TryParse(cString, out var c) && bool.TryParse(dString, out var d))
+                    return new CustomType(c, d);
+
+                return null;
+            }
+
+            [GeneratedRegex("\"(?<c>[^\"]+)\"-\"(?<d>[^\"]+)\"")]
+            private static partial Regex Parse();
+        };
     }
+
 
     public struct CustomEqualityType(int i)
     {
