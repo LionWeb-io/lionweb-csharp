@@ -18,26 +18,19 @@
 namespace LionWeb.Protocol.Delta.Client;
 
 using Core;
-using Core.M1;
-using Core.M3;
 using Core.Notification;
 using Core.Notification.Forest;
 using Core.Notification.Partition;
 using Core.Serialization;
-using Message;
 using Message.Command;
 
-public class NotificationToDeltaCommandMapper
+public class NotificationToDeltaCommandMapper : ANotificationToDeltaMapper
 {
     private readonly ICommandIdProvider _commandIdProvider;
-    private readonly LionWebVersions _lionWebVersion;
-    private readonly ISerializerVersionSpecifics _propertySerializer;
 
-    public NotificationToDeltaCommandMapper(ICommandIdProvider commandIdProvider, LionWebVersions lionWebVersion)
+    public NotificationToDeltaCommandMapper(ICommandIdProvider commandIdProvider, LionWebVersions lionWebVersion) : base(lionWebVersion)
     {
         _commandIdProvider = commandIdProvider;
-        _lionWebVersion = lionWebVersion;
-        _propertySerializer = ISerializerVersionSpecifics.Create(lionWebVersion);
     }
 
     public IDeltaCommand Map(INotification notification) =>
@@ -118,9 +111,6 @@ public class NotificationToDeltaCommandMapper
             ToCommandId(propertyChangedNotification),
             []
         );
-
-    private PropertyValue? ToDelta(IReadableNode parent, Property property, Object newValue) =>
-        _propertySerializer.SerializeProperty(parent, property, newValue).Value;
 
     #endregion
 
@@ -367,15 +357,6 @@ public class NotificationToDeltaCommandMapper
             ToCommandId(compositeNotification),
             []
         );
-
-    private SerializedReferenceTarget ToDelta(IReferenceTarget target) =>
-        new SerializedReferenceTarget { Reference = target.TargetId, ResolveInfo = target.ResolveInfo };
-
-    private DeltaSerializationChunk ToDeltaChunk(IReadableNode node)
-    {
-        var serializer = new Serializer(_lionWebVersion);
-        return new DeltaSerializationChunk(serializer.Serialize(M1Extensions.Descendants(node, true, true)).ToArray());
-    }
 
     private CommandId ToCommandId(INotification notification) =>
         notification.NotificationId switch

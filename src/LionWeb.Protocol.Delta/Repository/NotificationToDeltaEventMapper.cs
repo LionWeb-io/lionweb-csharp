@@ -19,31 +19,25 @@ namespace LionWeb.Protocol.Delta.Repository;
 
 using Core;
 using Core.M1;
-using Core.M3;
 using Core.Notification;
 using Core.Notification.Forest;
 using Core.Notification.Partition;
 using Core.Serialization;
-using Message;
 using Message.Event;
 
-public class NotificationToDeltaEventMapper
+public class NotificationToDeltaEventMapper : ANotificationToDeltaMapper
 {
     private readonly IParticipationIdProvider _participationIdProvider;
-    private readonly LionWebVersions _lionWebVersion;
     private readonly IEventSequenceNumberProvider _eventSequenceNumberProvider;
-    private readonly ISerializerVersionSpecifics _propertySerializer;
 
     public NotificationToDeltaEventMapper(
         IParticipationIdProvider participationIdProvider,
         LionWebVersions lionWebVersion,
         IEventSequenceNumberProvider eventSequenceNumberProvider
-    )
+    ) : base(lionWebVersion)
     {
-        _lionWebVersion = lionWebVersion;
         _eventSequenceNumberProvider = eventSequenceNumberProvider;
         _participationIdProvider = participationIdProvider;
-        _propertySerializer = ISerializerVersionSpecifics.Create(lionWebVersion);
     }
 
     public IDeltaEvent Map(INotification notification) =>
@@ -130,9 +124,6 @@ public class NotificationToDeltaEventMapper
             ToCommandSources(propertyChangedNotification),
             []
         ) { SequenceNumber = NextEventSequenceNumber() };
-
-    private PropertyValue? ToDelta(IReadableNode parent, Property property, Object newValue) =>
-        _propertySerializer.SerializeProperty(parent, property, newValue).Value;
 
     #endregion
 
@@ -392,16 +383,10 @@ public class NotificationToDeltaEventMapper
         ) { SequenceNumber = eventSequenceNumber };
     }
 
-    private DeltaSerializationChunk ToDeltaChunk(IReadableNode node)
-    {
-        var serializer = new Serializer(_lionWebVersion);
-        return new DeltaSerializationChunk(serializer.Serialize(M1Extensions.Descendants(node, true, true)).ToArray());
-    }
-
     private TargetNode[] ToDescendants(IReadableNode node) =>
         M1Extensions.Descendants(node, false, true).Select(n => n.GetId()).ToArray();
 
-    private CommandSource[] ToCommandSources(INotification notification) => 
+    private CommandSource[] ToCommandSources(INotification notification) =>
         [new(notification.NotificationId.ParticipationId ?? _participationIdProvider.Create(), notification.NotificationId.CommandId)];
 
     private EventSequenceNumber NextEventSequenceNumber() =>
