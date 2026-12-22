@@ -44,7 +44,7 @@ public interface ISerializerVersionSpecifics : IVersionSpecifics
     };
 
     /// Initializes this VersionSpecifics.
-    void Initialize(Serializer serializer, ISerializerHandler handler);
+    void Initialize(Serializer? serializer, ISerializerHandler? handler);
 
     /// Converts <paramref name="value"/> from <paramref name="node"/>'s <paramref name="property"/> to a <see cref="SerializeProperty"/>.
     SerializedProperty SerializeProperty(IReadableNode node, Feature property, object? value);
@@ -65,7 +65,7 @@ internal abstract class SerializerVersionSpecificsBase : ISerializerVersionSpeci
 
     public abstract LionWebVersions Version { get; }
 
-    public void Initialize(Serializer serializer, ISerializerHandler handler)
+    public void Initialize(Serializer? serializer, ISerializerHandler? handler)
     {
         _serializer = serializer;
         _handler = handler;

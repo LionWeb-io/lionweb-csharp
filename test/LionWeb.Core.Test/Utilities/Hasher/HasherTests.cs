@@ -17,10 +17,14 @@
 
 namespace LionWeb.Core.Test.Utilities.Hasher;
 
+using Build.Languages;
 using Core.Serialization;
 using Core.Utilities;
+using Languages;
+using Languages.Generated.V2024_1.CustomPrimitiveTypeLang;
 using Languages.Generated.V2024_1.SDTLang;
 using Languages.Generated.V2024_1.Shapes.M2;
+using M1;
 
 [TestClass]
 public class HasherTests
@@ -352,5 +356,36 @@ public class HasherTests
         Assert.AreNotEqual(a, b);
         Assert.AreNotEqual(a.GetHashCode(), b.GetHashCode());
         Assert.AreNotEqual(a.ToString(), b.ToString());
+    }
+
+    [TestMethod]
+    public void CustomDatatype_Fails()
+    {
+        var primitiveConcept = new PrimitiveConcept("concept")
+        {
+            CustomTypeOptional = new CustomType("hello", 5)
+        };
+        
+        var hasher = new Hasher([primitiveConcept]);
+        Assert.ThrowsExactly<SerializerException>(hasher.Hash);
+    }
+
+    [TestMethod]
+    public void CustomDatatype_Succeeds()
+    {
+        var primitiveConcept = new PrimitiveConcept("concept")
+        {
+            CustomTypeOptional = new CustomType("hello", 5)
+        };
+        
+        var hasherA = new Hasher([primitiveConcept], CustomPrimitiveTypeLangLanguage.Instance.LionWebVersion, new CustomTypeSerializationHandler());
+        var hashA = hasherA.Hash();
+        
+        primitiveConcept.CustomTypeOptional = new CustomType("hello", 6);
+
+        var hasherB = new Hasher([primitiveConcept], CustomPrimitiveTypeLangLanguage.Instance.LionWebVersion, new CustomTypeSerializationHandler());
+        var hashB = hasherB.Hash();
+
+        Assert.AreNotEqual(hashA, hashB);
     }
 }

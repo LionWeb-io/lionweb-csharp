@@ -67,12 +67,15 @@ public class Hasher
 
     /// <param name="nodes">List of nodes to hash. Order matters.</param>
     /// <param name="lionWebVersion">Version of LionWeb standard to use. Required to compare property values.</param>
+    /// <param name="serializerHandler">Handler to deal with non-standard property values.</param>
     /// <inheritdoc cref="Hasher"/>
-    public Hasher(IList<IReadableNode> nodes, LionWebVersions? lionWebVersion = null)
+    public Hasher(IList<IReadableNode> nodes, LionWebVersions? lionWebVersion = null, ISerializerHandler? serializerHandler = null)
     {
         _nodes = nodes;
         var version = lionWebVersion ?? LionWebVersions.Current;
-        _datatypeConverter = ISerializerVersionSpecifics.Create(version).ConvertDatatype;
+        var versionSpecifics = ISerializerVersionSpecifics.Create(version);
+        versionSpecifics.Initialize(null, serializerHandler ?? new SerializerExceptionHandler());
+        _datatypeConverter = versionSpecifics.ConvertDatatype;
     }
 
     /// Calculates the hash of all input nodes.
