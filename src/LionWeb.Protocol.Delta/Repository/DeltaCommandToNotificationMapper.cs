@@ -24,22 +24,17 @@ using Core.M3;
 using Core.Notification;
 using Core.Notification.Forest;
 using Core.Notification.Partition;
-using Core.Serialization;
 using Message;
 using Message.Command;
 using System.Diagnostics.CodeAnalysis;
 
-public class DeltaCommandToNotificationMapper
+public class DeltaCommandToNotificationMapper : ADeltaToNotificationMapper
 {
-    private readonly SharedNodeMap _sharedNodeMap;
-    private readonly SharedKeyedMap _sharedKeyedMap;
-    private readonly ReusableDeserializer _deserializer;
-
     public DeltaCommandToNotificationMapper(
         SharedNodeMap sharedNodeMap,
         SharedKeyedMap sharedKeyedMap,
         DeserializerBuilder deserializerBuilder
-    ) : this(sharedNodeMap, sharedKeyedMap, new ReusableDeserializer(sharedNodeMap, deserializerBuilder))
+    ) : base(sharedNodeMap, sharedKeyedMap, deserializerBuilder)
     {
     }
 
@@ -47,11 +42,8 @@ public class DeltaCommandToNotificationMapper
         SharedNodeMap sharedNodeMap,
         SharedKeyedMap sharedKeyedMap,
         ReusableDeserializer deserializer
-    )
+    ) : base(sharedNodeMap, sharedKeyedMap, deserializer)
     {
-        _sharedNodeMap = sharedNodeMap;
-        _sharedKeyedMap = sharedKeyedMap;
-        _deserializer = deserializer;
     }
 
     public INotification Map(IDeltaCommand command) =>
@@ -139,13 +131,6 @@ public class DeltaCommandToNotificationMapper
             ToNotificationId(changePropertyCommand)
         );
     }
-
-    private Property ToProperty(MetaPointer deltaProperty, IReadableNode node) =>
-        ToFeature<Property>(deltaProperty, node);
-
-    private SemanticPropertyValue ToPropertyValue(IReadableNode node, Property property, PropertyValue value) =>
-        _deserializer.VersionSpecifics.ConvertDatatype(node, property, property.Type, value) ??
-        throw new InvalidValueException(property, value);
 
     #endregion
 
@@ -340,9 +325,6 @@ public class DeltaCommandToNotificationMapper
         throw new UnsetFeatureException(containment);
     }
 
-    private Containment ToContainment(MetaPointer deltaContainment, IReadableNode node) =>
-        ToFeature<Containment>(deltaContainment, node);
-
     #endregion
 
     private static IWritableNode GetParent(IWritableNode child, string field)
@@ -506,24 +488,11 @@ public class DeltaCommandToNotificationMapper
         );
     }
 
-    private Reference ToReference(MetaPointer deltaReference, IReadableNode node) =>
-        ToFeature<Reference>(deltaReference, node);
-
-    private protected virtual IReferenceTarget ToTarget(TargetNode? targetNode, ResolveInfo? resolveInfo)
-    {
-        IReadableNode? target = null;
-        if (targetNode != null &&
-            _sharedNodeMap.TryGetValue(targetNode, out var node))
-            target = node;
-
-        return new ReferenceTarget(resolveInfo, targetNode, target);
-    }
-
     #endregion
 
     private CompositeNotification OnComposite(CompositeCommand compositeCommand)
     {
-        var mapper = new InterdependentDeltaCommandToNotificationMapper(_sharedNodeMap, _sharedKeyedMap, _deserializer);
+        var mapper = new InterdependentDeltaCommandToNotificationMapper(SharedNodeMap, SharedKeyedMap, Deserializer);
 
         return new(
             compositeCommand.Parts.Select(mapper.Map),
@@ -533,60 +502,6 @@ public class DeltaCommandToNotificationMapper
 
     private static INotificationId ToNotificationId(IDeltaCommand command) =>
         new ParticipationNotificationId(command.InternalParticipationId, command.CommandId);
-
-    private Index NewIndex(Index oldIndex, IndexOffset indexOffset) =>
-        indexOffset != 0 ? oldIndex + indexOffset : throw new LionWebMappingException("IndexOffset", "0");
-
-    private protected bool TryToNode(TargetNode nodeId, [NotNullWhen(true)] out IReadableNode? node)
-    {
-        if (_sharedNodeMap.TryGetValue(nodeId, out node))
-            return true;
-
-        node = null;
-        return false;
-    }
-
-    private T ToFeature<T>(MetaPointer deltaReference, IReadableNode node) where T : Feature
-    {
-        if (_sharedKeyedMap.TryGetValue(deltaReference, out var e) && e is T c)
-            return c;
-
-        throw new UnknownFeatureException(node.GetClassifier(), deltaReference);
-    }
-
-    private protected virtual IWritableNode ToNode(TargetNode nodeId)
-    {
-        if (TryToNode(nodeId, out var r) && r is IWritableNode w)
-            return w;
-
-        throw new InvalidOperationException($"Unknown node with id: {nodeId}");
-    }
-
-    private protected IWritableAnnotationInstance ToAnnotation(TargetNode nodeId) =>
-        (IWritableAnnotationInstance)ToNode(nodeId);
-
-    private protected virtual IWritableNode Deserialize(DeltaSerializationChunk deltaChunk)
-    {
-        List<IWritableNode> nodes;
-        try
-        {
-            foreach (var serializedNode in deltaChunk.Nodes)
-            {
-                _deserializer.Process(serializedNode);
-            }
-
-            nodes = _deserializer.Finish().ToList();
-        } finally
-        {
-            _deserializer.Reset();
-        }
-
-        var node = nodes.FirstOrDefault();
-        return node ?? throw new UnsupportedNodeTypeException(node, nameof(node));
-    }
-
-    private protected IWritableAnnotationInstance DeserializeAnnotation(DeltaSerializationChunk deltaChunk) =>
-        (IWritableAnnotationInstance)Deserialize(deltaChunk);
 }
 
 /// <inheritdoc/>
@@ -633,12 +548,11 @@ internal class InterdependentDeltaCommandToNotificationMapper(SharedNodeMap shar
         return result;
     }
 
-    private bool TryToInterdependentNode(TargetNode nodeId, [NotNullWhen(true)] out IReadableNode? node)
+    private void TryToInterdependentNode(TargetNode nodeId, [NotNullWhen(true)] out IReadableNode? node)
     {
         if (_interdependentNodeMap.TryGetValue(nodeId, out node))
-            return true;
+            return;
 
         node = null;
-        return false;
     }
 }
