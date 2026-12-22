@@ -84,7 +84,7 @@ public class DeserializerExceptionHandler : IDeserializerHandler
             $"On node with id={node.GetId()}: unknown enumeration literal for enumeration {enumeration} with key {key}");
 
     /// <inheritdoc />
-    public Field? UnknownField(MetaPointerKey key, StructuredDataType structuredDataType, Feature property,
+    public virtual Field? UnknownField(MetaPointerKey key, StructuredDataType structuredDataType, Feature property,
         IReadableNode node) =>
         throw new DeserializerException(
             $"On node with id={node.GetId()}: unknown field for structured datatype {structuredDataType} with key {key}");

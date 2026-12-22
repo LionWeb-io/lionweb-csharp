@@ -52,6 +52,11 @@ public interface ISerializer
 
     /// Whether features without value should appear in serialization; defaults to <c>true</c>.
     bool SerializeEmptyFeatures { get; init; }
+
+    /// <summary>
+    /// The <see cref="ISerializerVersionSpecifics"/> used by this serializer.
+    /// </summary>
+    ISerializerVersionSpecifics VersionSpecifics { get; }
 }
 
 /// Extension methods for <see cref="ISerializer"/>.
