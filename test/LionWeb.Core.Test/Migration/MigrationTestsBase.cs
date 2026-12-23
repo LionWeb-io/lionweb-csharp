@@ -38,11 +38,12 @@ public abstract class MigrationTestsBase
         return inputStream;
     }
 
-    protected static async Task<List<IReadableNode>> Deserialize(MemoryStream outputStream)
+    protected static async Task<List<IReadableNode>> Deserialize(MemoryStream outputStream, Language? language = null)
     {
         outputStream.Seek(0, SeekOrigin.Begin);
         var resultNodes = await JsonUtils.ReadNodesFromStreamAsync(outputStream,
-            new DeserializerBuilder().WithLionWebVersion(LionWebVersions.v2023_1).WithLanguage(ShapesLanguage.Instance)
+            new DeserializerBuilder().WithLionWebVersion(LionWebVersions.v2023_1)
+                .WithLanguage(language ?? ShapesLanguage.Instance)
                 .Build());
         return resultNodes;
     }
