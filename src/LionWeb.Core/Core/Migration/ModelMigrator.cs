@@ -276,6 +276,18 @@ public class ModelMigrator : ILanguageRegistry, IModelMigrator
     /// <inheritdoc />
     public bool TryLookup<T>(string key, LanguageIdentity languageIdentity,[NotNullWhen(true)]  out T? result) where T : IKeyed
     {
+        // BuiltIns elements are canonicalized to the LionWebVersion.BuiltIns singleton throughout the migration
+        // pipeline: DynamicLanguageCloner resolves builtIns references to it (cf. DynamicLanguageCloner.TryLookup),
+        // and MigrationDeserializerHandler fabricates features with it. KnownLanguages only ever contain
+        // DynamicLanguages, so resolving a builtIns identity against them either fails or returns a non-canonical
+        // dynamic clone -- breaking the one-object-per-(key+version)-identity invariant (e.g. IsInstanceOf against
+        // builtIns interfaces threw UnknownLookupException, or yielded false negatives because AllSpecializations
+        // matches the referenced singleton by reference). Resolve builtIns identities against the canonical
+        // singleton instead, matching by key and kind. This also canonicalizes cross-version requests: within one
+        // pipeline there is exactly one builtIns object per key, namely the migrator's LionWebVersion singleton.
+        if (languageIdentity.Key == LionWebVersion.BuiltIns.Key)
+            return MigrationExtensions.TryLookup<T>(key, LionWebVersion.BuiltIns, out result);
+
         if (!TryGetLanguage(languageIdentity, out var inputLanguageEquivalent))
         {
             result = default;
