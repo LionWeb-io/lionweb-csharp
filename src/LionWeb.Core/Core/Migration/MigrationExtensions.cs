@@ -110,11 +110,14 @@ public static class MigrationExtensions
             CollectUsedLanguages(field.Type, alreadyCollected);
     }
 
+    /// Finds the equivalent of <paramref name="key"/> within <paramref name="language"/>.
+    /// Matches by key <em>and</em> type: a feature with the same key but a different kind
+    /// (e.g. a property where a containment is looked up) must not shadow the searched feature.
     internal static bool TryLookup<T>(string key, Language language, [NotNullWhen(true)] out T? result) where T : IKeyed
     {
         var mapped = M1Extensions
             .Descendants<IKeyed>(language, true)
-            .FirstOrDefault(k => k.Key == key);
+            .FirstOrDefault(k => k.Key == key && k is T);
 
         if (mapped is T r)
         {
