@@ -246,7 +246,10 @@ public class ModelMigrator : ILanguageRegistry, IModelMigrator
     public LionWebVersions LionWebVersion { get; }
 
     /// <inheritdoc />
-    public IEnumerable<DynamicLanguage> KnownLanguages { get => _currentRoundLanguages.Values.Concat(_initializedLanguages.Values); }
+    /// Languages are deduplicated by <see cref="LanguageIdentity"/>; on duplicates the current-round language wins.
+    public IEnumerable<DynamicLanguage> KnownLanguages { get => _currentRoundLanguages.Values
+        .Concat(_initializedLanguages.Values)
+        .DistinctBy(LanguageIdentity.FromLanguage); }
 
     /// <inheritdoc />
     public bool TryGetLanguage(LanguageIdentity languageIdentity, [NotNullWhen(true)] out DynamicLanguage? language) =>
