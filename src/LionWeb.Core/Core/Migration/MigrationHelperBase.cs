@@ -27,11 +27,20 @@ using Utilities;
 /// and conversion, instance-of checks and feature accessors.
 /// Implementers SHOULD use the setters in this class instead of <see cref="IWritableNode.Set"/> to avoid mixing
 /// languages of different migration rounds.
-/// Can be used standalone by plain <see cref="IMigration"/> implementations that don't want
-/// <see cref="MigrationBase{TDestinationLanguage}"/>'s language retagging: inherit this class and implement
-/// <see cref="IMigration"/> themselves.
-public abstract class MigrationHelperBase
+public abstract class MigrationHelperBase : IMigration
 {
+    /// <inheritdoc />
+    public abstract int Priority { get; init; }
+
+    /// <inheritdoc />
+    public abstract void Initialize(ILanguageRegistry languageRegistry);
+
+    /// <inheritdoc />
+    public abstract bool IsApplicable(ISet<LanguageIdentity> languageIdentities);
+
+    /// <inheritdoc />
+    public abstract MigrationResult Migrate(List<LenientNode> inputRootNodes);
+    
     /// Language we migrate <i>from</i>
     /// <seealso cref="DestinationLanguage"/>
     protected readonly LanguageIdentity OriginLanguageIdentity;
@@ -67,12 +76,6 @@ public abstract class MigrationHelperBase
 
     #region LanguageEntity helpers
 
-    /// <inheritdoc cref="MigrationExtensions.AllInstancesOf"/>
-    protected IEnumerable<LenientNode> AllInstancesOf(List<LenientNode> nodes, Classifier classifier) =>
-        nodes
-            .Descendants()
-            .Where(n => IsInstanceOf(n, classifier));
-
     /// All instances of the classifiers with the given <paramref name="classifierKeys"/> within <paramref name="nodes"/>,
     /// including the roots themselves.
     /// Matches by classifier key only, ignoring language identity: use only when the keys are unique across all involved languages.
@@ -81,6 +84,12 @@ public abstract class MigrationHelperBase
         nodes
             .Descendants()
             .Where(n => classifierKeys.Contains(n.GetClassifier().Key));
+
+    /// <inheritdoc cref="AllInstancesOf(System.Collections.Generic.List{LionWeb.Core.LenientNode},LionWeb.Core.M3.Classifier)"/>
+    protected IEnumerable<LenientNode> AllInstancesOf(List<LenientNode> nodes, Classifier classifier) =>
+        nodes
+            .Descendants()
+            .Where(n => IsInstanceOf(n, classifier));
 
     /// Identifies the current set of known languages; changes between migration rounds invalidate the <see cref="IsInstanceOf"/> cache.
     private string KnownLanguagesKey =>
@@ -145,8 +154,7 @@ public abstract class MigrationHelperBase
                         return true;
                     }
 
-                    value = null;
-                    return false;
+                    break;
             }
         }
 
@@ -208,8 +216,7 @@ public abstract class MigrationHelperBase
                         return true;
                     }
 
-                    value = null;
-                    return false;
+                    break;
             }
         }
 

@@ -85,15 +85,19 @@ public class MigrationHelperBaseTests : MigrationTestsBase
         public bool TryGetChildSucceeded { get; private set; }
         public bool TryGetPropertySucceeded { get; private set; }
 
-        public int Priority => IMigration.DefaultPriority;
+        public override int Priority
+        {
+            get => IMigration.DefaultPriority;
+            init => throw new NotImplementedException();
+        }
 
-        public void Initialize(ILanguageRegistry languageRegistry) =>
+        public override void Initialize(ILanguageRegistry languageRegistry) =>
             LanguageRegistry = languageRegistry;
 
-        public bool IsApplicable(ISet<LanguageIdentity> languageIdentities) =>
+        public override bool IsApplicable(ISet<LanguageIdentity> languageIdentities) =>
             !Migrated && languageIdentities.Contains(OriginLanguageIdentity);
 
-        public MigrationResult Migrate(List<LenientNode> inputRootNodes)
+        public override MigrationResult Migrate(List<LenientNode> inputRootNodes)
         {
             Migrated = true;
             ResetInstanceOfCache();

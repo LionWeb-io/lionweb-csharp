@@ -210,8 +210,6 @@ public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFact
     private readonly Dictionary<Enumeration, Type> _enums = [];
 
     /// Maps each runtime-emitted enum <see cref="Type"/> to the <see cref="Language"/> that minted it.
-    /// Instance state (no static): scope = this factory = one language, lifetime = the language object graph
-    /// (same as <see cref="_enums"/>).
     private readonly Dictionary<Type, Language> _emittedEnumLanguages = [];
 
     /// <inheritdoc />
