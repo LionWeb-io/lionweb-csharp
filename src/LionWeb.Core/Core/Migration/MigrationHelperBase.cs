@@ -27,9 +27,6 @@ using Utilities;
 /// and conversion, instance-of checks and feature accessors.
 /// Implementers SHOULD use the setters in this class instead of <see cref="IWritableNode.Set"/> to avoid mixing
 /// languages of different migration rounds.
-/// Can be used standalone by plain <see cref="IMigration"/> implementations that don't want
-/// <see cref="MigrationBase{TDestinationLanguage}"/>'s language retagging: inherit this class and implement
-/// <see cref="IMigration"/> themselves.
 public abstract class MigrationHelperBase : IMigration
 {
     /// <inheritdoc />

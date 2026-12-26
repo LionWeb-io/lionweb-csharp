@@ -35,8 +35,8 @@ public static class MigrationExtensions
         M1Extensions.Descendants(node, true, true);
 
     /// Collects all languages used in <paramref name="nodes"/> via their classifier + generalizations, features, types,
-    /// and set features. Enumeration-literal <i>instance values</i> are not inspected; use the opt-in overload
-    /// to also collect their languages.
+    /// and set features. Enumeration-literal <i>instance values</i> are not inspected;
+    /// use <see cref="CollectUsedLanguages(List{LenientNode}, bool, Func{EnumValueLanguageContext, Language?}?"/> to also collect their languages.
     public static IEnumerable<DynamicLanguage> CollectUsedLanguages(List<LenientNode> nodes) =>
         CollectUsedLanguages(nodes, false, null);
 

@@ -19,16 +19,10 @@ namespace LionWeb.Core.Migration;
 
 using M3;
 
-/// Migrates instances from <see cref="OriginLanguageIdentity"/> to <see cref="DestinationLanguage"/>.
-/// Implementers MUST use the setters in <see cref="MigrationHelperBase"/> instead of <see cref="IWritableNode.Set"/>
-/// to avoid mixing languages of different migration rounds.
+/// Migrates instances from <see cref="MigrationHelperBase.OriginLanguageIdentity"/> to <see cref="MigrationHelperBase.DestinationLanguage"/>.
 public abstract class MigrationBase<TDestinationLanguage> : MigrationHelperBase
     where TDestinationLanguage : Language
 {
-    /// Language we migrate <i>to</i>, as the compiled language type.
-    /// <seealso cref="OriginLanguageIdentity"/>
-    protected new TDestinationLanguage DestinationLanguage => (TDestinationLanguage)base.DestinationLanguage;
-
     /// <inheritdoc />
     public override int Priority { get; init; } = IMigration.DefaultPriority;
 
