@@ -142,7 +142,9 @@ public class MigrationBuiltInsLookupTests : MigrationTestsBase
         return (migrator, migration);
     }
 
-    private class LookupProbeMigration(LanguageIdentity originLanguage, Language destinationLanguage,
+    private class LookupProbeMigration(
+        LanguageIdentity originLanguage,
+        Language destinationLanguage,
         Classifier classifier) : MigrationHelperBase(originLanguage, destinationLanguage), IMigration
     {
         public Classifier? LookedUpAsDestination { get; private set; }
@@ -152,20 +154,24 @@ public class MigrationBuiltInsLookupTests : MigrationTestsBase
         public bool? IsInstanceOfData { get; private set; }
         public bool Migrated { get; private set; }
 
-        public int Priority => IMigration.DefaultPriority;
+        public override int Priority
+        {
+            get => IMigration.DefaultPriority;
+            init => throw new NotImplementedException();
+        }
 
-        public void Initialize(ILanguageRegistry languageRegistry) =>
+        public override void Initialize(ILanguageRegistry languageRegistry) =>
             LanguageRegistry = languageRegistry;
 
-        public bool IsApplicable(ISet<LanguageIdentity> languageIdentities) =>
+        public override bool IsApplicable(ISet<LanguageIdentity> languageIdentities) =>
             !Migrated && languageIdentities.Contains(OriginLanguageIdentity);
 
-        public MigrationResult Migrate(List<LenientNode> inputRootNodes)
+        public override MigrationResult Migrate(List<LenientNode> inputRootNodes)
         {
             Migrated = true;
-            LookedUpAsDestination = LookupAsDestination<Classifier>(classifier);
-            LookedUpAsOrigin = LookupAsOrigin<Classifier>(classifier);
-            LookedUpAsOriginOrDestination = LookupAsOriginOrDestination<Classifier>(classifier);
+            LookedUpAsDestination = LookupAsDestination(classifier);
+            LookedUpAsOrigin = LookupAsOrigin(classifier);
+            LookedUpAsOriginOrDestination = LookupAsOriginOrDestination(classifier);
 
             var link = inputRootNodes.Descendants()
                 .First(n => n.GetClassifier().Key == TestLanguageLanguage.Instance.LinkTestConcept.Key);

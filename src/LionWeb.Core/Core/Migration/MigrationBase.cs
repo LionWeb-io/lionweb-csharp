@@ -17,18 +17,12 @@
 
 namespace LionWeb.Core.Migration;
 
-using M2;
 using M3;
-using System.Collections;
-using System.Diagnostics.CodeAnalysis;
-using Utilities;
 
 /// Migrates instances from <see cref="OriginLanguageIdentity"/> to <see cref="DestinationLanguage"/>.
 /// Implementers MUST use the setters in <see cref="MigrationHelperBase"/> instead of <see cref="IWritableNode.Set"/>
 /// to avoid mixing languages of different migration rounds.
-/// The migration toolkit (lookups, node creation and conversion, instance-of checks, feature accessors) lives in
-/// <see cref="MigrationHelperBase"/>, which plain <see cref="IMigration"/> implementations can also use standalone.
-public abstract class MigrationBase<TDestinationLanguage> : MigrationHelperBase, IMigration
+public abstract class MigrationBase<TDestinationLanguage> : MigrationHelperBase
     where TDestinationLanguage : Language
 {
     /// Language we migrate <i>to</i>, as the compiled language type.
@@ -36,7 +30,7 @@ public abstract class MigrationBase<TDestinationLanguage> : MigrationHelperBase,
     protected new TDestinationLanguage DestinationLanguage => (TDestinationLanguage)base.DestinationLanguage;
 
     /// <inheritdoc />
-    public virtual int Priority { get; init; } = IMigration.DefaultPriority;
+    public override int Priority { get; init; } = IMigration.DefaultPriority;
 
     /// Migrates instances from <paramref name="originLanguage"/> to <paramref name="destinationLanguage"/>.
     protected MigrationBase(LanguageIdentity originLanguage, TDestinationLanguage destinationLanguage)
@@ -51,7 +45,7 @@ public abstract class MigrationBase<TDestinationLanguage> : MigrationHelperBase,
     }
 
     /// <inheritdoc />
-    public virtual void Initialize(ILanguageRegistry languageRegistry)
+    public override void Initialize(ILanguageRegistry languageRegistry)
     {
         LanguageRegistry = languageRegistry;
         if (RetagsOriginLanguage)
@@ -86,7 +80,7 @@ public abstract class MigrationBase<TDestinationLanguage> : MigrationHelperBase,
 
     /// <inheritdoc />
     /// <returns><c>true</c> if <paramref name="languageIdentities"/> includes <see cref="OriginLanguageIdentity"/>.</returns>
-    public virtual bool IsApplicable(ISet<LanguageIdentity> languageIdentities) =>
+    public override bool IsApplicable(ISet<LanguageIdentity> languageIdentities) =>
         languageIdentities.Contains(OriginLanguageIdentity);
 
     /// Whether <see cref="Migrate"/> changes all usages of <see cref="OriginLanguageIdentity"/> to <see cref="DestinationLanguage"/>
@@ -97,7 +91,7 @@ public abstract class MigrationBase<TDestinationLanguage> : MigrationHelperBase,
 
     /// <inheritdoc />
     /// Executes <see cref="MigrateInternal"/> and afterward changes all usages of <see cref="OriginLanguageIdentity"/> to <see cref="DestinationLanguage"/>.
-    public MigrationResult Migrate(List<LenientNode> inputRootNodes)
+    public override MigrationResult Migrate(List<LenientNode> inputRootNodes)
     {
         ResetInstanceOfCache();
         var result = MigrateInternal(inputRootNodes);

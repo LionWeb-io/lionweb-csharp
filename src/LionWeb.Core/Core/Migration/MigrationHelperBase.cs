@@ -30,8 +30,20 @@ using Utilities;
 /// Can be used standalone by plain <see cref="IMigration"/> implementations that don't want
 /// <see cref="MigrationBase{TDestinationLanguage}"/>'s language retagging: inherit this class and implement
 /// <see cref="IMigration"/> themselves.
-public abstract class MigrationHelperBase
+public abstract class MigrationHelperBase : IMigration
 {
+    /// <inheritdoc />
+    public abstract int Priority { get; init; }
+
+    /// <inheritdoc />
+    public abstract void Initialize(ILanguageRegistry languageRegistry);
+
+    /// <inheritdoc />
+    public abstract bool IsApplicable(ISet<LanguageIdentity> languageIdentities);
+
+    /// <inheritdoc />
+    public abstract MigrationResult Migrate(List<LenientNode> inputRootNodes);
+    
     /// Language we migrate <i>from</i>
     /// <seealso cref="DestinationLanguage"/>
     protected readonly LanguageIdentity OriginLanguageIdentity;

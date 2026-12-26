@@ -42,19 +42,14 @@ public static class MigrationExtensions
 
     /// Collects all languages used in <paramref name="nodes"/> via their classifier + generalizations, features, types,
     /// and set features. If <paramref name="collectEnumerationLiteralLanguages"/> is set, also collects the languages
-    /// of enumeration-literal <i>instance values</i> set on enumeration-typed properties (opt-in; the default
-    /// behavior of all existing callers is unchanged, zero added cost when off).
-    /// Resolution chain per value, in order: attribute route (<see cref="LionCoreMetaPointer"/> on the enum value,
-    /// language taken from the attribute's Language type's static "Instance" field) -> factory registry of the
-    /// languages collected by the classifier/feature/type walk (instance field on
-    /// <see cref="ReflectiveBaseNodeFactory"/>; scope = one factory = one language, lifetime = the language object
-    /// graph; no static state) -> <paramref name="resolveWithDomainKnowledge"/> callback -> throw
-    /// <see cref="UnresolvedEnumValueLanguageException"/> (loud failure).
-    /// Unset or null property values are skipped silently. Structured-data-type instance fields are out of scope.
-    /// The opt-in pass is split into the private helpers <see cref="CollectEnumerationLiteralLanguages"/> (pass-2
-    /// loop over set enumeration-typed properties), <see cref="ResolveEnumValueLanguage"/> (per-value resolution
-    /// chain), and <see cref="TryResolveEnumLanguageFromRegistry"/> (factory-registry search over the pass-1
-    /// languages with a per-call type cache).
+    /// of enumeration-literal <i>instance values</i> set on enumeration-typed properties.
+    /// Resolution chain per value:
+    /// <list type="number">
+    /// <item><see cref="LionCoreMetaPointer"/> on the enum value</item>
+    /// <item><see cref="ReflectiveBaseNodeFactory"/> registry</item>
+    /// <item><paramref name="resolveWithDomainKnowledge"/> callback</item>
+    /// <item>throw <see cref="UnresolvedEnumValueLanguageException"/></item>
+    /// </list>
     public static IEnumerable<DynamicLanguage> CollectUsedLanguages(List<LenientNode> nodes,
         bool collectEnumerationLiteralLanguages,
         Func<EnumValueLanguageContext, Language?>? resolveWithDomainKnowledge = null)
@@ -68,11 +63,7 @@ public static class MigrationExtensions
         {
             CollectUsedLanguages(node.GetClassifier(), result, visitedClassifiers, visitedDatatypes);
 
-            // Lenient nodes accept features unknown to their classifier (see LenientNode.SetInternal), the
-            // deserializer resolves features by metapointer across all registered languages
-            // (DeserializerMetaInfo._features), and MigrationDeserializerHandler.UnknownFeature fabricates missing
-            // features into the feature's own language -- so languages reachable only via set features were
-            // previously invisible to migration.
+            // For lenient nodes with features unknown to their classifier
             foreach (var feature in node.CollectAllSetFeatures())
                 CollectUsedLanguages(feature, result, visitedClassifiers, visitedDatatypes);
         }
@@ -153,11 +144,6 @@ public static class MigrationExtensions
             CollectUsedLanguages(field.Type, result, visitedDatatypes);
     }
 
-    /// Pass 2 (opt-in) of <c>CollectUsedLanguages</c>: walks all set enumeration-typed properties of the
-    /// descendants of <paramref name="nodes"/> and adds the language of each enumeration-literal instance value to
-    /// <paramref name="result"/>. Unset or null values are skipped silently; unresolvable values throw
-    /// <see cref="UnresolvedEnumValueLanguageException"/>. Registry search scope: the languages collected by
-    /// pass 1 (snapshot).
     private static void CollectEnumerationLiteralLanguages(List<LenientNode> nodes, HashSet<Language> result,
         Func<EnumValueLanguageContext, Language?>? resolveWithDomainKnowledge)
     {
@@ -177,12 +163,6 @@ public static class MigrationExtensions
         }
     }
 
-    /// Resolves the language of a single enumeration-literal instance <paramref name="value"/> set on
-    /// <paramref name="property"/> of <paramref name="node"/>. Resolution chain, in order: attribute route
-    /// (<see cref="LionCoreMetaPointer"/> on the enum value, language taken from the attribute's Language type's
-    /// static "Instance" field) -> factory registry of <paramref name="pass1Languages"/> ->
-    /// <paramref name="resolveWithDomainKnowledge"/> callback -> throw
-    /// <see cref="UnresolvedEnumValueLanguageException"/> (loud failure).
     private static Language ResolveEnumValueLanguage(LenientNode node, Property property, object value,
         List<Language> pass1Languages, Dictionary<Type, Language> resolvedEnumTypes,
         Func<EnumValueLanguageContext, Language?>? resolveWithDomainKnowledge)
@@ -223,11 +203,6 @@ public static class MigrationExtensions
         return valueLanguage;
     }
 
-    /// Route b: searches the factory registry of each language in <paramref name="pass1Languages"/> for the language
-    /// that emitted <paramref name="enumType"/> (instance field on <see cref="ReflectiveBaseNodeFactory"/>; scope =
-    /// one factory = one language, lifetime = the language object graph; no static state). Successful resolutions
-    /// are cached per runtime type in <paramref name="resolvedEnumTypes"/>. Returns null when no registry knows the
-    /// type.
     private static Language? TryResolveEnumLanguageFromRegistry(Type enumType, List<Language> pass1Languages,
         Dictionary<Type, Language> resolvedEnumTypes)
     {
