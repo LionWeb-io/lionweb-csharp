@@ -23,7 +23,7 @@ using M3;
 public class SerializerExceptionHandler : ISerializerHandler
 {
     /// <inheritdoc />
-    public void DuplicateNodeId(IReadableNode n) =>
+    public virtual void DuplicateNodeId(IReadableNode n) =>
         throw new SerializerException($"nodes have same id '{n.GetId()}': {n}");
 
     /// <inheritdoc />
@@ -32,6 +32,6 @@ public class SerializerExceptionHandler : ISerializerHandler
             $"different languages with same key '{a?.Key ?? b?.Key}' / version '{a?.Version ?? b?.Version}': {a}, {b}");
 
     /// <inheritdoc />
-    public PropertyValue? UnknownDatatype(IReadableNode node, Feature property, object? value) =>
+    public virtual PropertyValue? UnknownDatatype(IReadableNode node, Feature property, object? value) =>
         throw new SerializerException($"unsupported property: {property}");
 }

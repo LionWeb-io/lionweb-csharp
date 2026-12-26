@@ -75,6 +75,9 @@ public class Serializer : ISerializer
     public bool SerializeEmptyFeatures { get; init; } = true;
 
     /// <inheritdoc />
+    public ISerializerVersionSpecifics VersionSpecifics => _versionSpecifics;
+
+    /// <inheritdoc />
     public IEnumerable<SerializedNode> Serialize(IEnumerable<IReadableNode> allNodes)
     {
         foreach (var node in allNodes)

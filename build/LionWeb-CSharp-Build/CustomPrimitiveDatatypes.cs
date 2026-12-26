@@ -21,8 +21,13 @@ namespace LionWeb.Build.Languages
 
     namespace SubNamespace
     {
-        public readonly struct CustomType(float c, bool d);
+        public readonly struct CustomType(float c, bool d)
+        {
+            public float C { get; } = c;
+            public bool D { get; } = d;
+        };
     }
+
 
     public struct CustomEqualityType(int i)
     {
