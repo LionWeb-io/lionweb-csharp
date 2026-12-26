@@ -21,6 +21,7 @@ using M1;
 using M2;
 using M3;
 using System.Diagnostics.CodeAnalysis;
+using Utilities;
 
 /// Extensions useful to work with <see cref="LenientNode"/>s during Migration.
 public static class MigrationExtensions
@@ -34,87 +35,202 @@ public static class MigrationExtensions
         M1Extensions.Descendants(node, true, true);
 
     /// Collects all languages used in <paramref name="nodes"/> via their classifier + generalizations, features, types,
-    /// and instance values (for <see cref="EnumerationLiteral"/>).  
-    public static IEnumerable<DynamicLanguage> CollectUsedLanguages(List<LenientNode> nodes)
-    {
-        HashSet<Language> result = [];
+    /// and set features. Enumeration-literal <i>instance values</i> are not inspected;
+    /// use <see cref="CollectUsedLanguages(List{LenientNode}, bool, Func{EnumValueLanguageContext, Language?}?"/> to also collect their languages.
+    public static IEnumerable<DynamicLanguage> CollectUsedLanguages(List<LenientNode> nodes) =>
+        CollectUsedLanguages(nodes, false, null);
 
+    /// Collects all languages used in <paramref name="nodes"/> via their classifier + generalizations, features, types,
+    /// and set features. If <paramref name="collectEnumerationLiteralLanguages"/> is set, also collects the languages
+    /// of enumeration-literal <i>instance values</i> set on enumeration-typed properties.
+    /// Resolution chain per value:
+    /// <list type="number">
+    /// <item><see cref="LionCoreMetaPointer"/> on the enum value</item>
+    /// <item><see cref="ReflectiveBaseNodeFactory"/> registry</item>
+    /// <item><paramref name="resolveWithDomainKnowledge"/> callback</item>
+    /// <item>throw <see cref="UnresolvedEnumValueLanguageException"/></item>
+    /// </list>
+    public static IEnumerable<DynamicLanguage> CollectUsedLanguages(List<LenientNode> nodes,
+        bool collectEnumerationLiteralLanguages,
+        Func<EnumValueLanguageContext, Language?>? resolveWithDomainKnowledge = null)
+    {
+        HashSet<Language> result = new(new LanguageIdentityComparer());
+        HashSet<Classifier> visitedClassifiers = [];
+        HashSet<Datatype> visitedDatatypes = [];
+
+        // Pass 1: classifier + set-feature walk into the unfiltered result.
         foreach (var node in nodes.Descendants())
-            CollectUsedLanguages(node.GetClassifier(), result);
+        {
+            CollectUsedLanguages(node.GetClassifier(), result, visitedClassifiers, visitedDatatypes);
+
+            // For lenient nodes with features unknown to their classifier
+            foreach (var feature in node.CollectAllSetFeatures())
+                CollectUsedLanguages(feature, result, visitedClassifiers, visitedDatatypes);
+        }
+
+        // Pass 2 (opt-in): resolve the languages of enumeration-literal instance values.
+        if (collectEnumerationLiteralLanguages)
+            CollectEnumerationLiteralLanguages(nodes, result, resolveWithDomainKnowledge);
 
         return result
             .Where(l => l is not IBuiltInsLanguage and not ILionCoreLanguage)
             .Cast<DynamicLanguage>();
     }
 
-    private static void CollectUsedLanguages(Classifier? classifier, HashSet<Language> alreadyCollected)
+    private static void CollectUsedLanguages(Classifier? classifier, HashSet<Language> result,
+        HashSet<Classifier> visitedClassifiers, HashSet<Datatype> visitedDatatypes)
     {
-        if (classifier == null || alreadyCollected.Contains(classifier.GetLanguage()))
+        if (classifier == null || !visitedClassifiers.Add(classifier))
             return;
 
-        alreadyCollected.Add(classifier.GetLanguage());
+        result.Add(classifier.GetLanguage());
         foreach (var feature in classifier.Features)
-            CollectUsedLanguages(feature, alreadyCollected);
+            CollectUsedLanguages(feature, result, visitedClassifiers, visitedDatatypes);
 
         switch (classifier)
         {
             case Annotation a:
-                CollectUsedLanguages(a.Annotates, alreadyCollected);
-                CollectUsedLanguages(a.Extends, alreadyCollected);
+                CollectUsedLanguages(a.Annotates, result, visitedClassifiers, visitedDatatypes);
+                CollectUsedLanguages(a.Extends, result, visitedClassifiers, visitedDatatypes);
                 foreach (var iface in a.Implements)
-                    CollectUsedLanguages(iface, alreadyCollected);
+                    CollectUsedLanguages(iface, result, visitedClassifiers, visitedDatatypes);
                 break;
 
             case Concept c:
-                CollectUsedLanguages(c.Extends, alreadyCollected);
+                CollectUsedLanguages(c.Extends, result, visitedClassifiers, visitedDatatypes);
                 foreach (var iface in c.Implements)
-                    CollectUsedLanguages(iface, alreadyCollected);
+                    CollectUsedLanguages(iface, result, visitedClassifiers, visitedDatatypes);
                 break;
 
             case Interface i:
                 foreach (var iface in i.Extends)
-                    CollectUsedLanguages(iface, alreadyCollected);
+                    CollectUsedLanguages(iface, result, visitedClassifiers, visitedDatatypes);
                 break;
         }
     }
 
-    private static void CollectUsedLanguages(Feature? feature, HashSet<Language> alreadyCollected)
+    private static void CollectUsedLanguages(Feature? feature, HashSet<Language> result,
+        HashSet<Classifier> visitedClassifiers, HashSet<Datatype> visitedDatatypes)
     {
         if (feature == null)
             return;
 
-        alreadyCollected.Add(feature.GetLanguage());
+        result.Add(feature.GetLanguage());
 
         switch (feature)
         {
             case Property p:
-                CollectUsedLanguages(p.Type, alreadyCollected);
+                CollectUsedLanguages(p.Type, result, visitedDatatypes);
                 break;
             case Link l:
-                CollectUsedLanguages(l.Type, alreadyCollected);
+                // Link types are classifiers, property types are datatypes.
+                CollectUsedLanguages(l.Type, result, visitedClassifiers, visitedDatatypes);
                 break;
         }
     }
 
-    private static void CollectUsedLanguages(Datatype? datatype, HashSet<Language> alreadyCollected)
+    private static void CollectUsedLanguages(Datatype? datatype, HashSet<Language> result,
+        HashSet<Datatype> visitedDatatypes)
     {
-        if (datatype == null)
+        if (datatype == null || !visitedDatatypes.Add(datatype))
             return;
 
-        alreadyCollected.Add(datatype.GetLanguage());
+        result.Add(datatype.GetLanguage());
 
         if (datatype is not StructuredDataType s)
             return;
 
         foreach (var field in s.Fields)
-            CollectUsedLanguages(field.Type, alreadyCollected);
+            CollectUsedLanguages(field.Type, result, visitedDatatypes);
     }
 
+    private static void CollectEnumerationLiteralLanguages(List<LenientNode> nodes, HashSet<Language> result,
+        Func<EnumValueLanguageContext, Language?>? resolveWithDomainKnowledge)
+    {
+        var pass1Languages = result.ToList();
+        Dictionary<Type, Language> resolvedEnumTypes = [];
+
+        foreach (var node in nodes.Descendants())
+        foreach (var property in node.CollectAllSetFeatures().OfType<Property>())
+        {
+            if (property.Type is not Enumeration)
+                continue;
+            if (!node.TryGet(property, out var value) || value == null)
+                continue; // unset/null: skip silently
+
+            result.Add(ResolveEnumValueLanguage(node, property, value, pass1Languages, resolvedEnumTypes,
+                resolveWithDomainKnowledge));
+        }
+    }
+
+    private static Language ResolveEnumValueLanguage(LenientNode node, Property property, object value,
+        List<Language> pass1Languages, Dictionary<Type, Language> resolvedEnumTypes,
+        Func<EnumValueLanguageContext, Language?>? resolveWithDomainKnowledge)
+    {
+        var enumType = value is Enum e ? e.GetType() : value.GetType();
+        MetaPointerKey? literalKey = null;
+        Language? valueLanguage = null;
+
+        if (value is Enum enumValue)
+        {
+            // Route a: generated enums carry a LionCoreMetaPointer attribute whose Language type
+            // exposes the language as a static "Instance" field.
+            var attr = AttributeExtensions.GetAttributeOfType<LionCoreMetaPointer>(enumValue);
+            literalKey = attr?.Key;
+            valueLanguage = attr?.Language.GetField("Instance")?.GetValue(null) as Language;
+
+            // Route b: runtime-emitted enums are registered in the minting factory's registry.
+            // Value-language == property-type-language by construction in the deserialization pipeline,
+            // so the minting language is in scope whenever the feature/type walk collected it; this route
+            // confirms in-scope values and makes them resolvable instead of falsely loud.
+            if (valueLanguage == null)
+                valueLanguage = TryResolveEnumLanguageFromRegistry(enumType, pass1Languages, resolvedEnumTypes);
+        }
+
+        if (valueLanguage == null)
+        {
+            var context = new EnumValueLanguageContext(node.GetId(), property.Key, enumType, literalKey, value);
+
+            // Route c: domain knowledge.
+            if (resolveWithDomainKnowledge != null)
+                valueLanguage = resolveWithDomainKnowledge(context);
+
+            // Route d: loud failure.
+            if (valueLanguage == null)
+                throw new UnresolvedEnumValueLanguageException(context);
+        }
+
+        return valueLanguage;
+    }
+
+    private static Language? TryResolveEnumLanguageFromRegistry(Type enumType, List<Language> pass1Languages,
+        Dictionary<Type, Language> resolvedEnumTypes)
+    {
+        if (resolvedEnumTypes.TryGetValue(enumType, out var cached))
+            return cached;
+
+        foreach (var l in pass1Languages)
+        {
+            if (l.GetFactory() is ReflectiveBaseNodeFactory r &&
+                r.TryGetEmittedEnumLanguage(enumType, out var fromRegistry) &&
+                fromRegistry != null)
+            {
+                resolvedEnumTypes[enumType] = fromRegistry;
+                return fromRegistry;
+            }
+        }
+
+        return null;
+    }
+
+    /// Finds the equivalent of <paramref name="key"/> within <paramref name="language"/>.
+    /// Matches by key <em>and</em> type: a feature with the same key but a different kind
+    /// (e.g. a property where a containment is looked up) must not shadow the searched feature.
     internal static bool TryLookup<T>(string key, Language language, [NotNullWhen(true)] out T? result) where T : IKeyed
     {
         var mapped = M1Extensions
             .Descendants<IKeyed>(language, true)
-            .FirstOrDefault(k => k.Key == key);
+            .FirstOrDefault(k => k.Key == key && k is T);
 
         if (mapped is T r)
         {
