@@ -36,7 +36,8 @@ public static class MigrationExtensions
 
     /// Collects all languages used in <paramref name="nodes"/> via their classifier + generalizations, features, types,
     /// and set features. Enumeration-literal <i>instance values</i> are not inspected;
-    /// use <see cref="CollectUsedLanguages(System.Collections.Generic.List{LionWeb.Core.LenientNode})"/> to also collect their languages.
+    /// use <see cref="CollectUsedLanguages(System.Collections.Generic.List{LionWeb.Core.LenientNode},bool,System.Func{LionWeb.Core.Migration.EnumValueLanguageContext,LionWeb.Core.M3.Language})"/>
+    /// to also collect their languages.
     public static IEnumerable<DynamicLanguage> CollectUsedLanguages(List<LenientNode> nodes) =>
         CollectUsedLanguages(nodes, false, null);
 
@@ -50,6 +51,10 @@ public static class MigrationExtensions
     /// <item><paramref name="resolveWithDomainKnowledge"/> callback</item>
     /// <item>throw <see cref="UnresolvedEnumValueLanguageException"/></item>
     /// </list>
+    /// A language found by any of these steps resolves the value only if it is a <see cref="DynamicLanguage"/>,
+    /// a built-ins or LionCore language (not part of the result), or has the same identity (key and version)
+    /// as an already collected language. Otherwise, e.g. for a generated language, the chain goes on;
+    /// the callback has to supply the dynamic equivalent.
     public static IEnumerable<DynamicLanguage> CollectUsedLanguages(List<LenientNode> nodes,
         bool collectEnumerationLiteralLanguages,
         Func<EnumValueLanguageContext, Language?>? resolveWithDomainKnowledge = null)
@@ -158,18 +163,19 @@ public static class MigrationExtensions
             if (!node.TryGet(property, out var value) || value == null)
                 continue; // unset/null: skip silently
 
-            result.Add(ResolveEnumValueLanguage(node, property, value, pass1Languages, resolvedEnumTypes,
+            result.Add(ResolveEnumValueLanguage(node, property, value, result, pass1Languages, resolvedEnumTypes,
                 resolveWithDomainKnowledge));
         }
     }
 
     private static Language ResolveEnumValueLanguage(LenientNode node, Property property, object value,
-        List<Language> pass1Languages, Dictionary<Type, Language> resolvedEnumTypes,
+        HashSet<Language> collected, List<Language> pass1Languages, Dictionary<Type, Language> resolvedEnumTypes,
         Func<EnumValueLanguageContext, Language?>? resolveWithDomainKnowledge)
     {
         var enumType = value is Enum e ? e.GetType() : value.GetType();
         MetaPointerKey? literalKey = null;
         Language? valueLanguage = null;
+        Language? generatedLanguage = null;
 
         if (value is Enum enumValue)
         {
@@ -179,6 +185,12 @@ public static class MigrationExtensions
             literalKey = attr?.Key;
             valueLanguage = attr?.Language.GetField("Instance")?.GetValue(null) as Language;
 
+            if (valueLanguage != null && !IsResolved(valueLanguage, collected))
+            {
+                generatedLanguage = valueLanguage;
+                valueLanguage = null;
+            }
+
             // Route b: runtime-emitted enums are registered in the minting factory's registry.
             // Value-language == property-type-language by construction in the deserialization pipeline,
             // so the minting language is in scope whenever the feature/type walk collected it; this route
@@ -187,7 +199,7 @@ public static class MigrationExtensions
                 valueLanguage = TryResolveEnumLanguageFromRegistry(enumType, pass1Languages, resolvedEnumTypes);
         }
 
-        if (valueLanguage == null)
+        if (valueLanguage == null || !IsResolved(valueLanguage, collected))
         {
             var context = new EnumValueLanguageContext(node.GetId(), property.Key, enumType, literalKey, value);
 
@@ -196,12 +208,18 @@ public static class MigrationExtensions
                 valueLanguage = resolveWithDomainKnowledge(context);
 
             // Route d: loud failure.
-            if (valueLanguage == null)
-                throw new UnresolvedEnumValueLanguageException(context);
+            if (valueLanguage == null || !IsResolved(valueLanguage, collected))
+                throw new UnresolvedEnumValueLanguageException(context, valueLanguage ?? generatedLanguage);
         }
 
         return valueLanguage;
     }
+
+    /// Whether <paramref name="language"/> can be added to <paramref name="collected"/> without breaking the
+    /// <see cref="DynamicLanguage"/> result: built-ins and LionCore are filtered out, and a language whose identity is
+    /// already collected leaves the collected one in place.
+    private static bool IsResolved(Language language, HashSet<Language> collected) =>
+        language is DynamicLanguage or IBuiltInsLanguage or ILionCoreLanguage || collected.Contains(language);
 
     private static Language? TryResolveEnumLanguageFromRegistry(Type enumType, List<Language> pass1Languages,
         Dictionary<Type, Language> resolvedEnumTypes)

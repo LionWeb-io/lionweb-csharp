@@ -18,6 +18,7 @@
 namespace LionWeb.Core.Test.Migration;
 
 using Core.Migration;
+using Languages.Generated.V2023_1.WithEnum.M2;
 using M2;
 using M3;
 
@@ -406,5 +407,92 @@ public class CollectUsedLanguagesEnumValuesTests
 
         var result = Keys(MigrationExtensions.CollectUsedLanguages([node], true, _ => c));
         CollectionAssert.AreEqual(new[] { "A", "B", "C" }, result);
+    }
+
+    /// Scenario with a property typed by the dynamic clone of the really generated WithEnum language's enumeration,
+    /// holding a generated enum value: the clone's identity is collected by the feature/type walk.
+    private static (LenientNode node, DynamicLanguage clone) ClonedEnumTypeScenario()
+    {
+        var clone = new DynamicLanguageCloner(_lv).Clone(WithEnumLanguage.Instance);
+        var enumeration = clone.Entities.OfType<Enumeration>().Single();
+        var concept = Concept(Language("A"), "C");
+        var property = new DynamicProperty("P", _lv, concept)
+        {
+            Key = "P", Name = "P", Optional = true, Type = enumeration
+        };
+        var node = Node("n", concept);
+        node.Set(property, MyEnum.literal1);
+        return (node, clone);
+    }
+
+    /// <summary>
+    /// Opt-in, generated enum value whose language identity is already collected: the collected dynamic clone
+    /// stays, the callback is not asked.
+    /// </summary>
+    [TestMethod]
+    public void OptIn_GeneratedEnum_IdentityAlreadyCollected_KeepsDynamicClone()
+    {
+        var (node, clone) = ClonedEnumTypeScenario();
+        var callbackCount = 0;
+
+        var result = MigrationExtensions.CollectUsedLanguages([node], true, _ =>
+        {
+            callbackCount++;
+            return null;
+        }).ToList();
+
+        Assert.HasCount(2, result);
+        Assert.Contains(clone, result);
+        Assert.AreEqual(0, callbackCount);
+    }
+
+    /// <summary>
+    /// Opt-in, generated enum value whose language is not collected: a generated language cannot be returned,
+    /// so without a callback this is a loud failure naming that language.
+    /// </summary>
+    [TestMethod]
+    public void OptIn_GeneratedEnum_NotCollected_WithoutCallback_Throws()
+    {
+        var (node, property, _, _) = Scenario("n1");
+        node.Set(property, MyEnum.literal1);
+
+        var exception = Assert.ThrowsExactly<UnresolvedEnumValueLanguageException>(() =>
+            MigrationExtensions.CollectUsedLanguages([node], true).ToList());
+
+        Assert.Contains($"'{WithEnumLanguage.Instance.Key}'", exception.Message);
+        Assert.Contains($"version '{WithEnumLanguage.Instance.Version}'", exception.Message);
+        Assert.Contains("dynamic equivalent", exception.Message);
+        Assert.AreEqual(typeof(MyEnum), exception.Context.EnumType);
+    }
+
+    /// <summary>
+    /// Opt-in, generated enum value whose language is not collected: the callback supplies the dynamic clone.
+    /// </summary>
+    [TestMethod]
+    public void OptIn_GeneratedEnum_CallbackReturningDynamicClone_CollectsClone()
+    {
+        var (node, property, _, _) = Scenario("n1");
+        node.Set(property, MyEnum.literal1);
+        var clone = new DynamicLanguageCloner(_lv).Clone(WithEnumLanguage.Instance);
+
+        var result = MigrationExtensions.CollectUsedLanguages([node], true, _ => clone).ToList();
+
+        Assert.HasCount(3, result);
+        Assert.Contains(clone, result);
+    }
+
+    /// <summary>
+    /// Opt-in: a callback returning a generated language does not resolve the value -- loud failure.
+    /// </summary>
+    [TestMethod]
+    public void OptIn_GeneratedEnum_CallbackReturningGeneratedLanguage_Throws()
+    {
+        var (node, property, _, _) = Scenario("n1");
+        node.Set(property, MyEnum.literal1);
+
+        var exception = Assert.ThrowsExactly<UnresolvedEnumValueLanguageException>(() =>
+            MigrationExtensions.CollectUsedLanguages([node], true, _ => WithEnumLanguage.Instance).ToList());
+
+        Assert.Contains("dynamic equivalent", exception.Message);
     }
 }

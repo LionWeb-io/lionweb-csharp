@@ -17,12 +17,27 @@
 
 namespace LionWeb.Core.Migration;
 
+using M3;
+
 /// Thrown when the language of an enumeration-literal instance value cannot be resolved during opt-in
 /// enumeration-value language collection, and no <c>resolveWithDomainKnowledge</c> callback supplied one.
-public class UnresolvedEnumValueLanguageException(EnumValueLanguageContext context)
-    : MigrationExceptionBase($"Cannot resolve the language of enumeration value '{context.Value}' (type {context.EnumType.FullName}, literal key {context.LiteralKey ?? "<unknown>"}) set on property '{context.PropertyKey}' of node '{context.NodeId}'. " +
-                $"Pass a resolveWithDomainKnowledge callback to CollectUsedLanguages to supply the language from domain knowledge.")
+/// A generated language does not count as resolved, unless its identity is already collected.
+public class UnresolvedEnumValueLanguageException : MigrationExceptionBase
 {
+    /// <inheritdoc cref="UnresolvedEnumValueLanguageException"/>
+    public UnresolvedEnumValueLanguageException(EnumValueLanguageContext context) : this(context, null)
+    {
+    }
+
+    internal UnresolvedEnumValueLanguageException(EnumValueLanguageContext context, Language? generatedLanguage)
+        : base($"Cannot resolve the language of enumeration value '{context.Value}' (type {context.EnumType.FullName}, literal key {context.LiteralKey ?? "<unknown>"}) set on property '{context.PropertyKey}' of node '{context.NodeId}'. " +
+               (generatedLanguage == null
+                   ? "Pass a resolveWithDomainKnowledge callback to CollectUsedLanguages to supply the language from domain knowledge."
+                   : $"Found language '{generatedLanguage.Key}' version '{generatedLanguage.Version}', but it is a generated language. The resolveWithDomainKnowledge callback of CollectUsedLanguages has to supply the dynamic equivalent."))
+    {
+        Context = context;
+    }
+
     /// The context of the unresolvable enumeration value.
-    public EnumValueLanguageContext Context { get; } = context;
+    public EnumValueLanguageContext Context { get; }
 }
