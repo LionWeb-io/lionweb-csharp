@@ -19,6 +19,7 @@ namespace LionWeb.Core.Migration;
 
 using M2;
 using M3;
+using System.Diagnostics.CodeAnalysis;
 
 /// Creates <see cref="LenientNode"/>s based on <paramref name="language"/>.
 public class MigrationFactory(Language language) : ReflectiveBaseNodeFactory(language)
@@ -28,6 +29,7 @@ public class MigrationFactory(Language language) : ReflectiveBaseNodeFactory(lan
         new LenientNode(id, classifier);
     
     /// Updates internal representation of C# Enum for <paramref name="enumeration"/> (e.g. after key change).
+    [RequiresDynamicCode(_dynamicEnumsRequireDynamicCode)]
     public void UpdateEnumeration(Enumeration enumeration) =>
         CreateRuntimeEnum(enumeration);
 }

@@ -55,6 +55,20 @@ public class EnumsTests
         Assert.AreEqual(key, ShapesDynamic.Language.GetFactory().GetEnumerationLiteral(literal).LionCoreKey());
     }
 
+    [TestMethod]
+    public void LionCoreKeysOnEnums_UndefinedValue()
+    {
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => ((MyEnum)99).LionCoreKey());
+        Assert.Contains("'99'", exception.Message);
+        Assert.Contains("'MyEnum'", exception.Message);
+    }
+
+    [TestMethod]
+    public void LionCoreKeysOnEnums_WithoutAttribute()
+    {
+        Assert.IsNull(DayOfWeek.Monday.LionCoreKey());
+    }
+
     private EnumHolder Model()
     {
         var holder = _factory.CreateEnumHolder();

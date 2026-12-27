@@ -146,7 +146,12 @@ public abstract class AbstractBaseNodeFactory(Language language) : INodeFactory
     /// <param name="sdtType">C# type to instantiate. MUST implement <see cref="IStructuredDataTypeInstance"/> with the same pattern as a <c>struct record</c>.</param>
     /// <param name="fieldValues">Values to initialize with.</param>
     /// <returns>New instance of <paramref name="sdtType"/>, initialized with <paramref name="fieldValues"/>.</returns>
-    protected IStructuredDataTypeInstance StructuredDataTypeInstanceFor(Type sdtType, IFieldValues fieldValues)
+    protected IStructuredDataTypeInstance StructuredDataTypeInstanceFor(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors |
+                                    DynamicallyAccessedMemberTypes.NonPublicConstructors |
+                                    DynamicallyAccessedMemberTypes.PublicProperties)]
+        Type sdtType,
+        IFieldValues fieldValues)
     {
         if (!sdtType.IsSubclassOf(typeof(IStructuredDataTypeInstance)) || sdtType.TypeInitializer is null)
             throw new UnsupportedStructuredDataTypeException(sdtType);
@@ -205,6 +210,9 @@ public class MultiLanguageNodeFactory : INodeFactory
 /// Creates all requested node instances and enumerations dynamically.
 public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFactory(language)
 {
+    internal const string _dynamicEnumsRequireDynamicCode =
+        "Enumeration values of dynamic languages (also in migrations) do not work in NativeAOT applications.";
+
     /// <inheritdoc />
     public override INode CreateNode(NodeId id, Classifier classifier) =>
         CreateDynamicNode(id, classifier);
@@ -230,6 +238,7 @@ public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFact
         (Enum)Enum.Parse(CreateRuntimeEnum(literal.GetEnumeration()), literal.Name);
 
     /// Creates a C# <see cref="Enum"/> corresponding to LionWeb <paramref name="enumeration"/> via reflection.
+    [RequiresDynamicCode(_dynamicEnumsRequireDynamicCode)]
     protected Type CreateRuntimeEnum(Enumeration enumeration)
     {
         var name = new AssemblyName(enumeration.Name);

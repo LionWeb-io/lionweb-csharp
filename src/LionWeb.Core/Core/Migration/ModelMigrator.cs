@@ -46,6 +46,7 @@ public class ModelMigrator : ILanguageRegistry, IModelMigrator
     /// However, we <i>cannot</i> reconstruct complex inheritance hierarchies just from nodes;
     /// this might lead to serialization issues. 
     /// </param>
+    [RequiresDynamicCode(ReflectiveBaseNodeFactory._dynamicEnumsRequireDynamicCode)]
     public ModelMigrator(LionWebVersions lionWebVersion, IEnumerable<Language> languages)
     {
         LionWebVersion = lionWebVersion;

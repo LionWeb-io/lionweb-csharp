@@ -20,6 +20,7 @@ and this project adheres _loosely_ to [Semantic Versioning](https://semver.org/s
 * Fixed duplicated, order-dependent, and not 100 % `LenientNode`-compatible `MigrationBase.IsInstanceOf()` and `.CollectUsedLanguages()`.
 * Better handling of dynamically created enums and builtins in `MigrationBase`.
 * Enums of generated languages work in NativeAOT applications.
+* NativeAOT applications get a build warning on `ModelMigrator`: enumeration values of dynamic languages do not work there.
 ### Changed
 * Renamed delta command `MoveChildFromOtherContainment` -> `MoveChildFromContainmentInOtherParent`.
 * Renamed delta event `ChildMovedFromOtherContainment` -> `ChildMovedFromContainmentInOtherParent`
@@ -36,6 +37,7 @@ and this project adheres _loosely_ to [Semantic Versioning](https://semver.org/s
 * Made all delta `AdditionalInfos` parameters non-nullable.
 * Moved `IdComparer` to `LionWeb.Core.Utilities` as it's generally useful.
 * Moved `SameIdCloner` to `LionWeb.Core.Utilities` as it's generally useful.
+* Undefined enumeration values are reported with an `ArgumentException` naming value and enumeration.
 ### Removed
 ### Deprecated
 ### Security
