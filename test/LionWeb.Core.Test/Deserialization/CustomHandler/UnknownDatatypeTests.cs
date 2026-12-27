@@ -216,8 +216,130 @@ public class UnknownDatatypeTests
         Assert.AreEqual(new Decimal { Frac = 1 }, concept.Decimal);
     }
 
+    [TestMethod]
+    public void sdt_with_duplicate_key_does_not_heal()
+    {
+        var input = """{"key-SDTaName":"x","key-SDTaName":"y"}""";
+        List<string?> reported = [];
+        var handler = new DeserializerHealingHandler((feature, s, node) =>
+        {
+            reported.Add(s);
+            return null;
+        });
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_A, input, handler);
+
+        CollectionAssert.AreEqual(new[] { input }, reported);
+        Assert.IsFalse(concept.TryGetA(out _));
+    }
+
+    [TestMethod]
+    public void sdt_with_duplicate_key_in_nested_value_does_not_heal()
+    {
+        var input = """{"key-SDTa2b":{"key-SDTbName":"x","key-SDTbName":"y"}}""";
+        List<string?> reported = [];
+        var handler = new DeserializerHealingHandler((feature, s, node) =>
+        {
+            reported.Add(s);
+            return null;
+        });
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_A, input, handler);
+
+        CollectionAssert.AreEqual(new[] { input }, reported);
+        Assert.IsFalse(concept.TryGetA(out _));
+    }
+
+    /// Broken UTF-16: \ud83d is only the first half of the emoji 😀
+    [TestMethod]
+    public void sdt_with_broken_utf16_does_not_heal()
+    {
+        var input = "{\"key-SDTaName\":\"\ud83d\"}";
+        List<string?> reported = [];
+        var handler = new DeserializerHealingHandler((feature, s, node) =>
+        {
+            reported.Add(s);
+            return null;
+        });
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_A, input, handler);
+
+        CollectionAssert.AreEqual(new[] { input }, reported);
+        Assert.IsFalse(concept.TryGetA(out _));
+    }
+
+    [TestMethod]
+    public void sdt_with_escaped_broken_utf16_does_not_heal()
+    {
+        var input = """{"key-SDTaName":"\uD83D"}""";
+        List<string?> reported = [];
+        var handler = new DeserializerHealingHandler((feature, s, node) =>
+        {
+            reported.Add(s);
+            return null;
+        });
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_A, input, handler);
+
+        CollectionAssert.AreEqual(new[] { input }, reported);
+        Assert.IsFalse(concept.TryGetA(out _));
+    }
+
+    [TestMethod]
+    public void sdt_with_escaped_broken_utf16_in_key_does_not_heal()
+    {
+        var input = """{"\uD83D":"x"}""";
+        List<string?> reported = [];
+        var handler = new DeserializerHealingHandler((feature, s, node) =>
+        {
+            reported.Add(s);
+            return null;
+        });
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_A, input, handler);
+
+        CollectionAssert.AreEqual(new[] { input }, reported);
+        Assert.IsFalse(concept.TryGetA(out _));
+    }
+
+    [TestMethod]
+    public void sdt_with_escaped_broken_utf16_in_array_does_not_heal()
+    {
+        var input = """{"key-SDTaName":["\uD83D"]}""";
+        List<string?> reported = [];
+        var handler = new DeserializerHealingHandler((feature, s, node) =>
+        {
+            reported.Add(s);
+            return null;
+        });
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_A, input, handler);
+
+        CollectionAssert.AreEqual(new[] { input }, reported);
+        Assert.IsFalse(concept.TryGetA(out _));
+    }
+
+    /// The wrong JSON kind of the first field alone would be reported to the handler.
+    [TestMethod]
+    public void sdt_with_malformed_content_after_field_needing_handler_is_reported_once()
+    {
+        var input = """{"key-SDTInt":5,"key-SDTFrac":"\uD83D"}""";
+        List<string?> reported = [];
+        var handler = new DeserializerHealingHandler((feature, s, node) =>
+        {
+            reported.Add(s);
+            return null;
+        });
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_decimal, input, handler);
+
+        CollectionAssert.AreEqual(new[] { input }, reported);
+        Assert.IsNull(concept.Decimal);
+    }
+
     /// A handler exception of a type the deserializer catches itself must not cause a second call.
     [TestMethod]
+    [DataRow("null")]
     [DataRow("[1]")]
     [DataRow("5")]
     [DataRow("\"s\"")]

@@ -140,6 +140,7 @@ public class SdtDeserializationTests
     [DataRow("{")]
     [DataRow("[1]")]
     [DataRow("null")]
+    [DataRow("""{"key-SDTaName":"x","key-SDTaName":"y"}""")]
     public void unreadable_value_is_unknown_datatype_with_2026_1(string input)
     {
         var handler = new UnknownDatatypeRecorder();

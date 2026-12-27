@@ -22,8 +22,6 @@ namespace LionWeb.Core.VersionSpecific.V2024_1;
 using M1;
 using M2;
 using M3;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 
 /// <see cref="IDeserializer"/> parts specific to LionWeb <see cref="IVersion2023_1"/>.  
 internal class DeserializerVersionSpecifics_2024_1<T, H>(
@@ -68,66 +66,6 @@ internal class DeserializerVersionSpecifics_2024_1<T, H>(
             var s when s == BuiltInsLanguage_2024_1.Instance.String => value,
             _ => _handler.UnknownDatatype(value, datatype, property, node)
         };
-    }
-
-    private IStructuredDataTypeInstance? ConvertStructuredDataType(IReadableNode node, Feature property,
-        StructuredDataType sdt, PropertyValue s)
-    {
-        try
-        {
-            // JsonNode.Parse does not use reflection, so this also works where
-            // reflection-based serialization is disabled (trimmed and AOT apps).
-            // Other values than objects and null take the same path as invalid JSON,
-            // so the handler is called exactly once.
-            JsonObject? jsonObject = JsonNode.Parse(s) switch
-            {
-                null => null,
-                JsonObject o => o,
-                _ => throw new JsonException()
-            };
-            if (jsonObject == null)
-                return _handler.UnknownDatatype(s, sdt, property, node) as IStructuredDataTypeInstance;
-            return ConvertStructuredDataType(node, property, sdt, jsonObject);
-        } catch (Exception e) when (e is JsonException or NotSupportedException)
-        {
-            return _handler.UnknownDatatype(s, sdt, property, node) as IStructuredDataTypeInstance;
-        }
-    }
-
-    private IStructuredDataTypeInstance? ConvertStructuredDataType(IReadableNode node, Feature property,
-        StructuredDataType sdt, JsonObject jsonObject)
-    {
-        var fieldValues = new FieldValues();
-
-        foreach ((var key, JsonNode? jsonNode) in jsonObject)
-        {
-            var field = sdt.Fields.FirstOrDefault(f => f.Key == key);
-            if (field == null)
-            {
-                field = _handler.UnknownField(key, sdt, property, node);
-                if (field == null)
-                    continue;
-            }
-
-            var value = (field.Type, jsonNode) switch
-            {
-                (_, null) => null,
-                (not StructuredDataType, JsonValue j) when j.GetValueKind() == JsonValueKind.String =>
-                    ConvertDatatype(node, property, field.Type, j.GetValue<string>()),
-                (StructuredDataType s, JsonObject o) => ConvertStructuredDataType(node, property, s, o),
-                _ => _handler.UnknownDatatype(jsonNode.ToString(), sdt, property, node)
-            };
-
-            fieldValues.Add(field, value);
-        }
-
-        if (_metaInfo.LookupFactory(property.GetLanguage(), out var factory))
-        {
-            return factory.CreateStructuredDataTypeInstance(sdt, fieldValues);
-        }
-
-        return _handler.UnknownDatatype(jsonObject.ToString(), sdt, property, node) as
-            IStructuredDataTypeInstance;
     }
 
     protected static readonly Dictionary<ResolveInfo, IKeyed> _predefinedResolveInfos = CollectPredefinedResolveInfos(LionCoreLanguage_2024_1.Instance, ILionCoreLanguage.ResolveInfoPrefix)

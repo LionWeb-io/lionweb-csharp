@@ -19,6 +19,9 @@ namespace LionWeb.Core.M1;
 
 using M2;
 using M3;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using VersionSpecific.V2023_1;
 using VersionSpecific.V2024_1_Compatible;
 using VersionSpecific.V2024_1;
@@ -32,13 +35,14 @@ public interface IDeserializerVersionSpecifics : IVersionSpecifics
     /// Creates an instance of <see cref="IDeserializerVersionSpecifics"/> that implements <paramref name="lionWebVersion"/>.
     /// </summary>
     /// <exception cref="UnsupportedVersionException"></exception>
-    public static IDeserializerVersionSpecifics Create<T, H>(LionWebVersions lionWebVersion, DeserializerBase<T, H> deserializer, DeserializerMetaInfo metaInfo, IDeserializerHandler handler) where T : class, IReadableNode where H : class, IDeserializerHandler => lionWebVersion switch
+    public static IDeserializerVersionSpecifics Create<T, H>(LionWebVersions lionWebVersion, DeserializerBase<T, H> deserializer, DeserializerMetaInfo metaInfo, IDeserializerHandler handler)
+        where T : class, IReadableNode where H : class, IDeserializerHandler => lionWebVersion switch
     {
-        IVersion2023_1 => new DeserializerVersionSpecifics_2023_1<T, H>(deserializer,metaInfo,handler),
-        IVersion2024_1 => new DeserializerVersionSpecifics_2024_1<T, H>(deserializer,metaInfo,handler),
-        IVersion2024_1_Compatible => new DeserializerVersionSpecifics_2024_1_Compatible<T, H>(deserializer,metaInfo,handler),
-        IVersion2026_1 => new DeserializerVersionSpecifics_2026_1<T, H>(deserializer,metaInfo,handler),
-        IVersion2026_1_Compatible => new DeserializerVersionSpecifics_2026_1_Compatible<T, H>(deserializer,metaInfo,handler),
+        IVersion2023_1 => new DeserializerVersionSpecifics_2023_1<T, H>(deserializer, metaInfo, handler),
+        IVersion2024_1 => new DeserializerVersionSpecifics_2024_1<T, H>(deserializer, metaInfo, handler),
+        IVersion2024_1_Compatible => new DeserializerVersionSpecifics_2024_1_Compatible<T, H>(deserializer, metaInfo, handler),
+        IVersion2026_1 => new DeserializerVersionSpecifics_2026_1<T, H>(deserializer, metaInfo, handler),
+        IVersion2026_1_Compatible => new DeserializerVersionSpecifics_2026_1_Compatible<T, H>(deserializer, metaInfo, handler),
         _ => throw new UnsupportedVersionException(lionWebVersion)
     };
 
@@ -104,6 +108,84 @@ internal abstract class DeserializerVersionSpecificsBase<T, H>(
     }
 
     public abstract bool TryResolvePredefinedResolveInfo(ResolveInfo resolveInfo, out IKeyed? resolvedTarget);
+
+    private protected IStructuredDataTypeInstance? ConvertStructuredDataType(IReadableNode node, Feature property,
+        StructuredDataType sdt, PropertyValue value) =>
+        TryParseSdt(value, out var jsonObject)
+            ? ConvertSdt(node, property, sdt, jsonObject)
+            : UnknownSdt(node, property, sdt, value);
+
+    /// Returns <see langword="false"/> if <paramref name="json"/> is not a JSON object,
+    /// or any part of it is malformed.
+    private static bool TryParseSdt(string json, [NotNullWhen(true)] out JsonObject? jsonObject)
+    {
+        try
+        {
+            // JsonNode does not use reflection, so this also works where
+            // reflection-based serialization is disabled (trimmed and AOT apps).
+            jsonObject = JsonNode.Parse(json) as JsonObject;
+            ValidateContent(jsonObject);
+        } catch (Exception e) when (e is JsonException or ArgumentException or InvalidOperationException)
+        {
+            // JsonNode.Parse throws ArgumentException if json is broken UTF-16, e.g. contains half of an emoji.
+            jsonObject = null;
+        }
+
+        return jsonObject != null;
+    }
+
+    /// <see cref="JsonNode"/> reads its content only on access, so we read every key and string here,
+    /// to make malformed content throw now and not in the middle of the conversion.
+    private static void ValidateContent(JsonNode? jsonNode)
+    {
+        switch (jsonNode)
+        {
+            case JsonObject jsonObject:
+                foreach ((_, JsonNode? value) in jsonObject)
+                    ValidateContent(value);
+                break;
+            case JsonArray jsonArray:
+                foreach (JsonNode? item in jsonArray)
+                    ValidateContent(item);
+                break;
+            case JsonValue jsonValue when jsonValue.GetValueKind() == JsonValueKind.String:
+                jsonValue.GetValue<string>();
+                break;
+        }
+    }
+
+    private IStructuredDataTypeInstance? ConvertSdt(IReadableNode node, Feature property, StructuredDataType sdt,
+        JsonObject jsonObject)
+    {
+        var fieldValues = new FieldValues();
+
+        foreach ((var key, JsonNode? jsonNode) in jsonObject)
+        {
+            var field = sdt.Fields.FirstOrDefault(f => f.Key == key) ??
+                        _handler.UnknownField(key, sdt, property, node);
+            if (field != null)
+                fieldValues.Add(field, ConvertFieldValue(node, property, sdt, field, jsonNode));
+        }
+
+        return _metaInfo.LookupFactory(property.GetLanguage(), out var factory)
+            ? factory.CreateStructuredDataTypeInstance(sdt, fieldValues)
+            : UnknownSdt(node, property, sdt, jsonObject.ToString());
+    }
+
+    private object? ConvertFieldValue(IReadableNode node, Feature property, StructuredDataType sdt, Field field,
+        JsonNode? jsonNode) => (field.Type, jsonNode) switch
+        {
+            (_, null) => null,
+            (StructuredDataType nestedSdt, JsonObject nestedObject) =>
+                ConvertSdt(node, property, nestedSdt, nestedObject),
+            (not StructuredDataType, JsonValue j) when j.GetValueKind() == JsonValueKind.String =>
+                ConvertDatatype(node, property, field.Type, j.GetValue<string>()),
+            _ => _handler.UnknownDatatype(jsonNode.ToString(), sdt, property, node)
+        };
+
+    private IStructuredDataTypeInstance? UnknownSdt(IReadableNode node, Feature property, StructuredDataType sdt,
+        string value) =>
+        _handler.UnknownDatatype(value, sdt, property, node) as IStructuredDataTypeInstance;
 
     protected static IEnumerable<(ResolveInfo, IKeyed)> CollectPredefinedResolveInfos(Language language, string prefix) => language
         .Descendants(n => true, true, false)

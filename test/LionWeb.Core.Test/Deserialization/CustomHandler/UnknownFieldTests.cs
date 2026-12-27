@@ -40,6 +40,16 @@ public class UnknownFieldTests
     }
 
 
+    private class UnknownDatatypeRecorder(List<string?> reported) : DeserializerExceptionHandler
+    {
+        public override object? UnknownDatatype(string? value, LanguageEntity datatype, Feature property,
+            IReadableNode node)
+        {
+            reported.Add(value);
+            return null;
+        }
+    }
+
     [TestMethod]
     public void unknown_field_does_not_heal()
     {
@@ -66,23 +76,6 @@ public class UnknownFieldTests
     }
 
     [TestMethod]
-    public void duplicate_key_in_ignored_value_is_not_reported()
-    {
-        List<string> reported = [];
-        var handler = new DeserializerHealingHandler((fieldKey, sdt) =>
-        {
-            reported.Add(fieldKey);
-            return null;
-        });
-
-        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_decimal,
-            """{"other":{"a":1,"a":2}}""", handler);
-
-        CollectionAssert.AreEqual(new[] { "other" }, reported);
-        Assert.AreEqual(new Decimal(), concept.Decimal);
-    }
-
-    [TestMethod]
     public void unknown_field_is_skipped_up_to_nesting_depth_64()
     {
         List<string> reported = [];
@@ -102,6 +95,29 @@ public class UnknownFieldTests
         // deeper values are reported as unknown datatype, which this handler does not heal
         Assert.ThrowsExactly<DeserializerException>(() =>
             DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_decimal, depth65, handler));
+    }
+
+    [TestMethod]
+    public void unknown_field_with_duplicate_key_is_unknown_datatype()
+    {
+        var input = """{"other":{"a":1,"a":2}}""";
+        List<string?> reported = [];
+        var handler = new UnknownDatatypeRecorder(reported);
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_decimal, input, handler);
+
+        CollectionAssert.AreEqual(new[] { input }, reported);
+        Assert.IsNull(concept.Decimal);
+    }
+
+    [TestMethod]
+    public void unknown_field_healed_to_field_already_set_throws()
+    {
+        var handler = new DeserializerHealingHandler((fieldKey, sdt) => SDTLangLanguage.Instance.Decimal_int);
+
+        Assert.ThrowsExactly<ArgumentException>(() =>
+            DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_decimal, """{"key-SDTInt":"1","other":"2"}""",
+                handler));
     }
 
     /// Reads one node whose SDT <paramref name="property"/> has the serialized <paramref name="value"/>.
