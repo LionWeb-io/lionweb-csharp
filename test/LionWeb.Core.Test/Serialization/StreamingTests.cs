@@ -18,10 +18,13 @@
 namespace LionWeb.Core.Test.Serialization;
 
 using Core.Serialization;
+using Core.Utilities;
 using Languages.Generated.V2024_1.TestLanguage;
 using M1;
 using M3;
 using System.Diagnostics;
+using System.Text;
+using System.Text.Json;
 
 [TestClass]
 public class StreamingTests
@@ -125,6 +128,111 @@ public class StreamingTests
 
         Assert.AreEqual(_maxSize, nodes.Cast<INode>().SelectMany(n => n.Descendants(true, true)).Count());
     }
+
+    private static List<IReadableNode> CreateNamedNodes() =>
+        Enumerable.Range(0, 500)
+            .Select(i => (IReadableNode)new LinkTestConcept($"id{i}")
+            {
+                Name = i % 100 == 7 ? new string('x', 20_000) : $"n\u00e4me \"{i}\" \U0001F600"
+            })
+            .ToList();
+
+    private MemoryStream WriteToMemory(IEnumerable<IReadableNode> nodes)
+    {
+        var stream = new MemoryStream();
+        var serializer = new SerializerBuilder().WithLionWebVersion(_lionWebVersion).Build();
+        JsonUtils.WriteNodesToStream(stream, serializer, nodes);
+        stream.Position = 0;
+        return stream;
+    }
+
+    private IDeserializer CreateDeserializer() =>
+        new DeserializerBuilder()
+            .WithLionWebVersion(_lionWebVersion)
+            .WithLanguage(_language)
+            .Build();
+
+    private static void AssertSame(List<IReadableNode> expected, List<IReadableNode> actual)
+    {
+        Assert.HasCount(expected.Count, actual);
+        var differences = new Comparer(expected!, actual!).Compare().ToList();
+        Assert.IsEmpty(differences, differences.DescribeAll(new()));
+    }
+
+    #region SynchronousReading
+
+    /// The chunk and some of its nodes are larger than the reader's buffer.
+    [TestMethod]
+    public void SynchronousDeserialization_ChunkLargerThanBuffer()
+    {
+        var expected = CreateNamedNodes();
+
+        var actual = JsonUtils.ReadNodesFromStream(WriteToMemory(expected), CreateDeserializer());
+
+        AssertSame(expected, actual);
+    }
+
+    [TestMethod]
+    public void SynchronousDeserialization_LanguageReferences()
+    {
+        List<string> keys = [];
+
+        JsonUtils.ReadNodesFromStream(WriteToMemory(CreateNamedNodes()), CreateDeserializer(),
+            languageReferencesChecker: references =>
+            {
+                keys.AddRange(references.Select(r => r.Key));
+                return true;
+            });
+
+        CollectionAssert.Contains(keys, _language.Key);
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow("  ")]
+    [DataRow("""{"serializationFormatVersion":"2024.1","nodes":[""")]
+    [DataRow("""{"serializationFormatVersion":"2024.1","nodes":[{"id":"a" """)]
+    [DataRow("""{"serializationFormatVersion":"2024.1","nodes":[{"id":5}]}""")]
+    public void SynchronousDeserialization_BrokenInput(string json)
+    {
+        Exception? exception = null;
+        try
+        {
+            JsonUtils.ReadNodesFromStream(new MemoryStream(Encoding.UTF8.GetBytes(json)), CreateDeserializer());
+        } catch (Exception e)
+        {
+            exception = e;
+        }
+
+        // the reader throws the internal subclass JsonReaderException
+        Assert.IsInstanceOfType<JsonException>(exception);
+    }
+
+    [TestMethod]
+    public void SynchronousDeserialization_CamelCaseOptions_WithoutTypeResolver()
+    {
+        var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+        var expected = CreateNamedNodes();
+
+        var actual = JsonUtils.ReadNodesFromStream(WriteToMemory(expected), CreateDeserializer(), null, _ => true,
+            options);
+
+        AssertSame(expected, actual);
+    }
+
+    [TestMethod]
+    public void SynchronousDeserialization_CaseInsensitiveOptions_WithoutTypeResolver()
+    {
+        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var expected = CreateNamedNodes();
+
+        var actual = JsonUtils.ReadNodesFromStream(WriteToMemory(expected), CreateDeserializer(), null, _ => true,
+            options);
+
+        AssertSame(expected, actual);
+    }
+
+    #endregion
 
     /// <summary>
     /// Gets or sets the test context which provides

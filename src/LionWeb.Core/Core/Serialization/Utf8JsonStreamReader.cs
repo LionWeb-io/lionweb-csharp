@@ -27,7 +27,9 @@ namespace LionWeb.Core.Serialization;
 
 using System.Buffers;
 using System.Runtime.CompilerServices;
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 // Adjusted from https://github.com/evil-dr-nick/utf8jsonstreamreader
 // Taken from https://stackoverflow.com/questions/54983533/parsing-a-json-file-with-net-core-3-0-system-text-json
@@ -179,6 +181,8 @@ public ref struct Utf8JsonStreamReader
     }
 
     /// <inheritdoc cref="JsonSerializer.Deserialize{T}(Stream, JsonSerializerOptions)"/>
+    [RequiresUnreferencedCode("May use reflection-based serialization. Not for trimmed apps.")]
+    [RequiresDynamicCode("May use reflection-based serialization. Not for AOT apps.")]
     public T? Deserialize<T>(JsonSerializerOptions? options = null)
     {
         var tokenStartIndex = DeserializePre(out var firstSegment, out var firstSegmentStartIndex);
@@ -189,6 +193,23 @@ public ref struct Utf8JsonStreamReader
 
         // deserialize value
         var result = JsonSerializer.Deserialize<T>(ref newJsonReader, options);
+
+        DeserializePost();
+        return result;
+    }
+
+    /// <summary>Like <see cref="Deserialize{T}(JsonSerializerOptions)"/>, with source-generated
+    /// (or otherwise explicit) type metadata. Safe in trimmed and AOT apps.</summary>
+    internal T? DeserializeWithTypeInfo<T>(JsonTypeInfo<T> jsonTypeInfo)
+    {
+        var tokenStartIndex = DeserializePre(out var firstSegment, out var firstSegmentStartIndex);
+
+        var seq = new ReadOnlySequence<byte>(firstSegment!, firstSegmentStartIndex, _lastSegment!,
+            _lastSegmentEndIndex).Slice(tokenStartIndex, _jsonReader.Position);
+        var newJsonReader = new Utf8JsonReader(seq, true, default);
+
+        // deserialize value
+        var result = JsonSerializer.Deserialize(ref newJsonReader, jsonTypeInfo);
 
         DeserializePost();
         return result;

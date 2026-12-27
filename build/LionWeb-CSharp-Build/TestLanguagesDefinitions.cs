@@ -822,6 +822,9 @@ public class TestLanguagesDefinitions
         sdt.Field("customField").OfType(nested);
         sdt.Field("enumField").OfType(enm);
         
+        concept.Property("sdtOptional").IsOptional(true).OfType(sdt);
+        concept.Property("sdtRequired").IsOptional(false).OfType(sdt);
+        
         CustomPrimitiveTypeLang = lang;
         return;
 

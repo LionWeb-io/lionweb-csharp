@@ -18,6 +18,7 @@
 namespace LionWeb.Core.Test.Deserialization.CustomHandler;
 
 using Core.Serialization;
+using Languages.Generated.V2024_1.SDTLang;
 using Languages.Generated.V2024_1.Shapes.M2;
 using M1;
 using M3;
@@ -55,10 +56,7 @@ public class InvalidPropertyValueTests
                     Classifier = new MetaPointer("key-Shapes", "1", "key-Coord"),
                     Properties =
                     [
-                        new SerializedProperty
-                        {
-                            Property = new MetaPointer("key-Shapes", "1", "key-x"), Value = "expects an integer"
-                        }
+                        new SerializedProperty { Property = new MetaPointer("key-Shapes", "1", "key-x"), Value = "expects an integer" }
                     ],
                 }
             ]
@@ -94,10 +92,7 @@ public class InvalidPropertyValueTests
                     Classifier = new MetaPointer("key-Shapes", "1", "key-Coord"),
                     Properties =
                     [
-                        new SerializedProperty
-                        {
-                            Property = new MetaPointer("key-Shapes", "1", "key-x"), Value = "expects an integer"
-                        }
+                        new SerializedProperty { Property = new MetaPointer("key-Shapes", "1", "key-x"), Value = "expects an integer" }
                     ],
                 }
             ]
@@ -115,7 +110,7 @@ public class InvalidPropertyValueTests
         Assert.IsTrue(deserializedNodes.OfType<Coord>().FirstOrDefault()?.CollectAllSetFeatures().OfType<Property>()
             .Contains(ShapesLanguage.Instance.Coord_x));
     }
-    
+
     [TestMethod]
     public void invalid_property_value_tries_to_heal_to_invalid_value()
     {
@@ -134,10 +129,7 @@ public class InvalidPropertyValueTests
                     Classifier = new MetaPointer("key-Shapes", "1", "key-Coord"),
                     Properties =
                     [
-                        new SerializedProperty
-                        {
-                            Property = new MetaPointer("key-Shapes", "1", "key-x"), Value = "expects an integer"
-                        }
+                        new SerializedProperty { Property = new MetaPointer("key-Shapes", "1", "key-x"), Value = "expects an integer" }
                     ],
                 }
             ]
@@ -152,4 +144,46 @@ public class InvalidPropertyValueTests
 
         Assert.ThrowsExactly<InvalidValueException>(() => deserializer.Deserialize(serializationChunk));
     }
+
+    #region Sdt
+
+    [TestMethod]
+    public void invalid_integer_in_sdt_does_not_heal()
+    {
+        List<string?> reported = [];
+        var handler = new DeserializerHealingHandler((s, feature, nodeId) =>
+        {
+            reported.Add(s);
+            return null;
+        });
+
+        var concept = DeserializeSdt(SDTLangLanguage.Instance.SDTConcept_decimal, """{"key-SDTInt":"abc"}""", handler);
+
+        CollectionAssert.AreEqual(new[] { "abc" }, reported);
+        Assert.AreEqual(new Decimal(), concept.Decimal);
+    }
+
+    /// Reads one node whose SDT <paramref name="property"/> has the serialized <paramref name="value"/>.
+    private SDTConcept DeserializeSdt(Property property, string value, IDeserializerHandler handler)
+    {
+        var language = SDTLangLanguage.Instance;
+        var serializationChunk = new SerializationChunk
+        {
+            SerializationFormatVersion = _lionWebVersion.VersionString,
+            Languages = [new SerializedLanguageReference { Key = language.Key, Version = language.Version }],
+            Nodes =
+            [
+                new SerializedNode { Id = "foo", Classifier = language.SDTConcept.ToMetaPointer(), Properties = [new SerializedProperty { Property = property.ToMetaPointer(), Value = value }] }
+            ]
+        };
+
+        IDeserializer deserializer = new DeserializerBuilder()
+            .WithHandler(handler)
+            .WithLanguage(language)
+            .Build();
+
+        return (SDTConcept)deserializer.Deserialize(serializationChunk).Single();
+    }
+
+    #endregion
 }
