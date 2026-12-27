@@ -19,6 +19,7 @@ namespace LionWeb.Core.Test.Migration;
 
 using Core.Migration;
 using Languages.Generated.V2023_1.Shapes.M2;
+using Languages.Generated.V2023_1.TestLanguage;
 using M3;
 
 [TestClass]
@@ -155,6 +156,109 @@ public class MigrationInstanceOfTests : MigrationTestsBase
         {
             Migrated = true;
             return new(AllInstancesOf(inputRootNodes, classifier).Any(), inputRootNodes);
+        }
+    }
+
+    #endregion
+
+    #region IsInstanceOf cache
+
+    [TestMethod]
+    public async Task IsInstanceOf_RepeatedCalls_Consistent()
+    {
+        var input = new LinkTestConcept("circle");
+        MemoryStream inputStream = await Serialize(input);
+
+        var migrator = new ModelMigrator(LionWebVersions.v2024_1_Compatible, [TestLanguageLanguage.Instance]);
+        // LinkTestConcept implements builtIns INamed (TestLanguage has no custom interfaces); the generated
+        // TestLanguage is v2023_1-based, so this is a cross-version request that lookups canonicalize to the
+        // pipeline's builtIns singleton.
+        var migration = new RepeatedIsInstanceOfMigration(LionWebVersions.v2023_1.BuiltIns.INamed);
+
+        migrator.RegisterMigration(migration);
+        var migrated = await migrator.MigrateAsync(inputStream, Stream.Null);
+
+        Assert.IsTrue(migrated);
+        Assert.AreEqual(3, migration.Results.Count);
+        Assert.IsTrue(migration.Results.All(r => r));
+    }
+
+    private class RepeatedIsInstanceOfMigration(Classifier classifier) : MigrationBase<TestLanguageLanguage>(
+        LanguageIdentity.FromLanguage(TestLanguageLanguage.Instance), TestLanguageLanguage.Instance)
+    {
+        public List<bool> Results { get; } = [];
+        public bool Migrated { get; private set; }
+
+        public override bool IsApplicable(ISet<LanguageIdentity> languageIdentities) =>
+            !Migrated && base.IsApplicable(languageIdentities);
+
+        protected override MigrationResult MigrateInternal(List<LenientNode> inputRootNodes)
+        {
+            Migrated = true;
+            var node = inputRootNodes.First();
+            for (var i = 0; i < 3; i++)
+                Results.Add(IsInstanceOf(node, classifier));
+
+            return new(true, inputRootNodes);
+        }
+    }
+
+    #endregion
+
+    #region AllInstancesOf by key
+
+    [TestMethod]
+    public async Task AllInstancesOfByKey_RootAndChild()
+    {
+        var circle = new LinkTestConcept("circle") { Name = "c" };
+        var input = new TestPartition("partition") { Name = "p", Links = [circle] };
+        MemoryStream inputStream = await Serialize([input, circle]);
+
+        var migrator = new ModelMigrator(LionWebVersions.v2024_1_Compatible, [TestLanguageLanguage.Instance]);
+        var migration = new AllInstancesOfByKeyMigration(
+            new HashSet<string> { TestLanguageLanguage.Instance.TestPartition.Key, TestLanguageLanguage.Instance.LinkTestConcept.Key });
+
+        migrator.RegisterMigration(migration);
+        var migrated = await migrator.MigrateAsync(inputStream, Stream.Null);
+
+        Assert.IsTrue(migrated);
+        Assert.AreEqual(2, migration.Found.Count);
+        CollectionAssert.AreEquivalent(
+            new[] { TestLanguageLanguage.Instance.TestPartition.Key, TestLanguageLanguage.Instance.LinkTestConcept.Key },
+            migration.Found.Select(n => n.GetClassifier().Key).ToArray());
+    }
+
+    [TestMethod]
+    public async Task AllInstancesOfByKey_None()
+    {
+        var circle = new LinkTestConcept("circle") { Name = "c" };
+        var input = new TestPartition("partition") { Name = "p", Links = [circle] };
+        MemoryStream inputStream = await Serialize([input, circle]);
+
+        var migrator = new ModelMigrator(LionWebVersions.v2024_1_Compatible, [TestLanguageLanguage.Instance]);
+        var migration = new AllInstancesOfByKeyMigration(new HashSet<string> { TestLanguageLanguage.Instance.TestAnnotation.Key });
+
+        migrator.RegisterMigration(migration);
+        var migrated = await migrator.MigrateAsync(inputStream, Stream.Null);
+
+        Assert.IsFalse(migrated);
+        Assert.AreEqual(0, migration.Found.Count);
+    }
+
+    private class AllInstancesOfByKeyMigration(IReadOnlySet<string> classifierKeys) : MigrationBase<TestLanguageLanguage>(
+        LanguageIdentity.FromLanguage(TestLanguageLanguage.Instance), TestLanguageLanguage.Instance)
+    {
+        public List<LenientNode> Found { get; } = [];
+        public bool Migrated { get; private set; }
+
+        public override bool IsApplicable(ISet<LanguageIdentity> languageIdentities) =>
+            !Migrated && base.IsApplicable(languageIdentities);
+
+        protected override MigrationResult MigrateInternal(List<LenientNode> inputRootNodes)
+        {
+            Migrated = true;
+            Found.AddRange(AllInstancesOf(inputRootNodes, classifierKeys));
+            return new(Found.Count > 0, inputRootNodes);
         }
     }
 

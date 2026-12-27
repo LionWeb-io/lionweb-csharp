@@ -17,6 +17,8 @@ and this project adheres _loosely_ to [Semantic Versioning](https://semver.org/s
 * `M1Extension.GetPartition()` throws `TreeShapeException` if called on circular tree with no `IPartitionInstance` in it.
 * Support custom primitive datatypes in delta (de)serialization.
 * Support custom primitives datatypes in `Hasher`; throw `SerializerException` if unsupported.
+* Fixed duplicated, order-dependent, and not 100 % `LenientNode`-compatible `MigrationBase.IsInstanceOf()` and `.CollectUsedLanguages()`.
+* Better handling of dynamically created enums and builtins in `MigrationBase`.
 ### Changed
 * Renamed delta command `MoveChildFromOtherContainment` -> `MoveChildFromContainmentInOtherParent`.
 * Renamed delta event `ChildMovedFromOtherContainment` -> `ChildMovedFromContainmentInOtherParent`

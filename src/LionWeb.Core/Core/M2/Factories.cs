@@ -209,6 +209,9 @@ public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFact
 
     private readonly Dictionary<Enumeration, Type> _enums = [];
 
+    /// Maps each runtime-emitted enum <see cref="Type"/> to the <see cref="Language"/> that minted it.
+    private readonly Dictionary<Type, Language> _emittedEnumLanguages = [];
+
     /// <inheritdoc />
     public override Enum GetEnumerationLiteral(EnumerationLiteral literal)
     {
@@ -242,9 +245,15 @@ public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFact
         }
 
         Type type = enumBuilder.CreateType();
+        _emittedEnumLanguages[type] = enumeration.GetLanguage();
         _enums[enumeration] = type;
         return type;
     }
+
+    /// Tries to resolve the <see cref="Language"/> that emitted <paramref name="enumType"/>
+    /// via <see cref="CreateRuntimeEnum"/>.
+    internal bool TryGetEmittedEnumLanguage(Type enumType, out Language? language) =>
+        _emittedEnumLanguages.TryGetValue(enumType, out language);
 
     private static CustomAttributeBuilder CreateLionCoreMetaPointerAttribute(IKeyed keyed)
     {
