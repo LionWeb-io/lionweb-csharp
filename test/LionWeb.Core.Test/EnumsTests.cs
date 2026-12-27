@@ -55,11 +55,39 @@ public class EnumsTests
         Assert.AreEqual(key, ShapesDynamic.Language.GetFactory().GetEnumerationLiteral(literal).LionCoreKey());
     }
 
+    [TestMethod]
+    public void LionCoreKeysOnEnums_UndefinedValue()
+    {
+        var exception = Assert.ThrowsExactly<ArgumentException>(() => ((MyEnum)99).LionCoreKey());
+        Assert.Contains("'99'", exception.Message);
+        Assert.Contains("'MyEnum'", exception.Message);
+    }
+
+    [TestMethod]
+    public void LionCoreKeysOnEnums_WithoutAttribute()
+    {
+        Assert.IsNull(DayOfWeek.Monday.LionCoreKey());
+    }
+
     private EnumHolder Model()
     {
         var holder = _factory.CreateEnumHolder();
         holder.EnumValue = MyEnum.literal1;
         return holder;
+    }
+
+    [TestMethod]
+    public void SerializationListsLanguageOfGeneratedEnumValue()
+    {
+        var language = new DynamicLanguage("other", _lionWebVersion) { Key = "other", Version = "1", Name = "other" };
+        var concept = language.Concept("holder", "holder", "holder");
+        var property = concept.Property("value", "value", "value").OfType(WithEnumLanguage.Instance.MyEnum);
+        var node = new LenientNode("n", concept);
+        node.Set(property, MyEnum.literal1);
+
+        var chunk = new SerializerBuilder().WithLionWebVersion(_lionWebVersion).Build().SerializeToChunk([node]);
+
+        CollectionAssert.Contains(chunk.Languages.Select(l => l.Key).ToList(), WithEnumLanguage.Instance.Key);
     }
 
     [TestMethod]

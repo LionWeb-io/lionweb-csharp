@@ -20,6 +20,7 @@ namespace LionWeb.Core.M2;
 using M3;
 using Serialization;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 using Utilities;
@@ -133,23 +134,28 @@ public abstract class AbstractBaseNodeFactory(Language language) : INodeFactory
 
     /// A typed implementation of <see cref="GetEnumerationLiteral"/> that's used by generated code.
     protected T EnumValueFor<T>(EnumerationLiteral literal) where T : Enum
-        => Enum.GetValues(typeof(T))
-               .OfType<T>()
+        => Enum.GetValuesAsUnderlyingType(typeof(T))
+               .Cast<object>()
+               .Select(value => (T)Enum.ToObject(typeof(T), value))
                .FirstOrDefault(enumValue => enumValue.LionCoreKey() == literal.Key)
            ?? throw new UnsupportedEnumerationLiteralException(literal);
 
     /// <summary>
     /// Implementation of <see cref="CreateStructuredDataTypeInstance"/> that dynamically instantiates <paramref name="sdtType"/>.
     /// </summary>
-    /// <param name="sdtType">C# type to instantiate. MUST implement <see cref="IStructuredDataTypeInstance"/> with the same pattern as a <c>struct record</c>.</param>
+    /// <param name="sdtType">C# type to instantiate. MUST be a struct implementing <see cref="IStructuredDataTypeInstance"/>, like a <c>readonly record struct</c>.</param>
     /// <param name="fieldValues">Values to initialize with.</param>
     /// <returns>New instance of <paramref name="sdtType"/>, initialized with <paramref name="fieldValues"/>.</returns>
-    protected IStructuredDataTypeInstance StructuredDataTypeInstanceFor(Type sdtType, IFieldValues fieldValues)
+    protected IStructuredDataTypeInstance StructuredDataTypeInstanceFor(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor |
+                                    DynamicallyAccessedMemberTypes.PublicProperties)]
+        Type sdtType,
+        IFieldValues fieldValues)
     {
-        if (!sdtType.IsSubclassOf(typeof(IStructuredDataTypeInstance)) || sdtType.TypeInitializer is null)
+        if (!sdtType.IsAssignableTo(typeof(IStructuredDataTypeInstance)) || !sdtType.IsValueType)
             throw new UnsupportedStructuredDataTypeException(sdtType);
 
-        var result = sdtType.TypeInitializer.Invoke([]);
+        var result = Activator.CreateInstance(sdtType)!;
 
         foreach ((Field field, var value) in fieldValues)
         {
@@ -203,6 +209,9 @@ public class MultiLanguageNodeFactory : INodeFactory
 /// Creates all requested node instances and enumerations dynamically.
 public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFactory(language)
 {
+    internal const string _dynamicEnumsRequireDynamicCode =
+        "Enumeration values of dynamic languages (also in migrations) do not work in NativeAOT applications.";
+
     /// <inheritdoc />
     public override INode CreateNode(NodeId id, Classifier classifier) =>
         CreateDynamicNode(id, classifier);
@@ -228,6 +237,7 @@ public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFact
         (Enum)Enum.Parse(CreateRuntimeEnum(literal.GetEnumeration()), literal.Name);
 
     /// Creates a C# <see cref="Enum"/> corresponding to LionWeb <paramref name="enumeration"/> via reflection.
+    [RequiresDynamicCode(_dynamicEnumsRequireDynamicCode)]
     protected Type CreateRuntimeEnum(Enumeration enumeration)
     {
         var name = new AssemblyName(enumeration.Name);
@@ -255,6 +265,8 @@ public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFact
     internal bool TryGetEmittedEnumLanguage(Type enumType, out Language? language) =>
         _emittedEnumLanguages.TryGetValue(enumType, out language);
 
+    [UnconditionalSuppressMessage("Trimming", "IL2111",
+        Justification = "The constructor only receives typeof(Language), which has no fields to preserve.")]
     private static CustomAttributeBuilder CreateLionCoreMetaPointerAttribute(IKeyed keyed)
     {
         var constructorInfo = typeof(LionCoreMetaPointer).GetConstructor([typeof(Type), typeof(MetaPointerKey)]);

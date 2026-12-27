@@ -18,6 +18,7 @@
 namespace LionWeb.Core.M2;
 
 using M3;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
 /// <summary>
@@ -48,7 +49,10 @@ public class LionCoreMetaPointer : LionCoreKeyAttribute
     /// <inheritdoc />
     /// <param name="language"><see cref="Language"/></param>
     /// <param name="key"><see cref="LionCoreKeyAttribute.Key"/></param>
-    public LionCoreMetaPointer(Type language, MetaPointerKey key)
+    public LionCoreMetaPointer(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)]
+        Type language,
+        MetaPointerKey key)
     {
         Language = language;
         Key = key;
@@ -57,6 +61,7 @@ public class LionCoreMetaPointer : LionCoreKeyAttribute
     /// <summary>
     /// The <see cref="Language">LionWeb Language</see> that defines this element.
     /// </summary>
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)]
     public required Type Language { get; init; }
 }
 
@@ -125,10 +130,11 @@ public static class AttributeExtensions
     {
         if (enumValue == null)
             return null;
-        
+
         var type = enumValue.GetType();
-        var memberInfos = type.GetMember(enumValue.ToString());
-        var attributes = memberInfos[0].GetCustomAttributes(typeof(T), false);
+        var field = type.GetField(enumValue.ToString()) ??
+                    throw new ArgumentException($"'{enumValue}' is not a defined value of enum '{type.Name}'", nameof(enumValue));
+        var attributes = field.GetCustomAttributes(typeof(T), false);
         return attributes.Length > 0 ? (T)attributes[0] : null;
     }
 
