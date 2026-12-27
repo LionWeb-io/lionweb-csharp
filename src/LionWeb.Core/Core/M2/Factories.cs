@@ -20,6 +20,7 @@ namespace LionWeb.Core.M2;
 using M3;
 using Serialization;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Reflection.Emit;
 using Utilities;
@@ -133,8 +134,9 @@ public abstract class AbstractBaseNodeFactory(Language language) : INodeFactory
 
     /// A typed implementation of <see cref="GetEnumerationLiteral"/> that's used by generated code.
     protected T EnumValueFor<T>(EnumerationLiteral literal) where T : Enum
-        => Enum.GetValues(typeof(T))
-               .OfType<T>()
+        => Enum.GetValuesAsUnderlyingType(typeof(T))
+               .Cast<object>()
+               .Select(value => (T)Enum.ToObject(typeof(T), value))
                .FirstOrDefault(enumValue => enumValue.LionCoreKey() == literal.Key)
            ?? throw new UnsupportedEnumerationLiteralException(literal);
 
@@ -255,6 +257,8 @@ public class ReflectiveBaseNodeFactory(Language language) : AbstractBaseNodeFact
     internal bool TryGetEmittedEnumLanguage(Type enumType, out Language? language) =>
         _emittedEnumLanguages.TryGetValue(enumType, out language);
 
+    [UnconditionalSuppressMessage("Trimming", "IL2111",
+        Justification = "The constructor only receives typeof(Language), which has no fields to preserve.")]
     private static CustomAttributeBuilder CreateLionCoreMetaPointerAttribute(IKeyed keyed)
     {
         var constructorInfo = typeof(LionCoreMetaPointer).GetConstructor([typeof(Type), typeof(MetaPointerKey)]);

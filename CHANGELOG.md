@@ -19,6 +19,7 @@ and this project adheres _loosely_ to [Semantic Versioning](https://semver.org/s
 * Support custom primitives datatypes in `Hasher`; throw `SerializerException` if unsupported.
 * Fixed duplicated, order-dependent, and not 100 % `LenientNode`-compatible `MigrationBase.IsInstanceOf()` and `.CollectUsedLanguages()`.
 * Better handling of dynamically created enums and builtins in `MigrationBase`.
+* Enums of generated languages work in NativeAOT applications.
 ### Changed
 * Renamed delta command `MoveChildFromOtherContainment` -> `MoveChildFromContainmentInOtherParent`.
 * Renamed delta event `ChildMovedFromOtherContainment` -> `ChildMovedFromContainmentInOtherParent`

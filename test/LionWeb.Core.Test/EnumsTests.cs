@@ -63,6 +63,20 @@ public class EnumsTests
     }
 
     [TestMethod]
+    public void SerializationListsLanguageOfGeneratedEnumValue()
+    {
+        var language = new DynamicLanguage("other", _lionWebVersion) { Key = "other", Version = "1", Name = "other" };
+        var concept = language.Concept("holder", "holder", "holder");
+        var property = concept.Property("value", "value", "value").OfType(WithEnumLanguage.Instance.MyEnum);
+        var node = new LenientNode("n", concept);
+        node.Set(property, MyEnum.literal1);
+
+        var chunk = new SerializerBuilder().WithLionWebVersion(_lionWebVersion).Build().SerializeToChunk([node]);
+
+        CollectionAssert.Contains(chunk.Languages.Select(l => l.Key).ToList(), WithEnumLanguage.Instance.Key);
+    }
+
+    [TestMethod]
     public void RoundtripSerializationOfModelWithEnum()
     {
         var nodes = new[] { Model() };
