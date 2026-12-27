@@ -19,6 +19,7 @@ namespace LionWeb.Core.Serialization;
 
 using M1;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using System.Text.Json.Stream;
 
 /// Partially successful attempt to share logic for synchronous and <c>async</c>chronous deserialization.
@@ -129,6 +130,11 @@ internal sealed class StreamReaderSync(Stream utf8JsonStream, IDeserializer dese
     {
         using var jsonStreamReader = new Utf8JsonStreamReader(utf8JsonStream, _bufferSize);
 
+        // Options without type resolver get the source-generated one on a copy: the caller's instance stays untouched.
+        var options = JsonSerializerOptions.TypeInfoResolver is null
+            ? new JsonSerializerOptions(JsonSerializerOptions) { TypeInfoResolver = LionWebJsonSerializerContext.Default }
+            : JsonSerializerOptions;
+
         var insideNodes = false;
         var insideLanguages = false;
         List<SerializedLanguageReference> languageReferences = [];
@@ -161,12 +167,14 @@ internal sealed class StreamReaderSync(Stream utf8JsonStream, IDeserializer dese
                     break;
 
                 case (JsonTokenType.StartObject, true, false):
-                    var serializedNode = jsonStreamReader.Deserialize<SerializedNode>(JsonSerializerOptions);
+                    var serializedNode = jsonStreamReader.DeserializeWithTypeInfo(
+                        (JsonTypeInfo<SerializedNode>)options.GetTypeInfo(typeof(SerializedNode)));
                     Process(serializedNode);
                     break;
 
                 case (JsonTokenType.StartObject, false, true) when LanguageReferencesChecker is not null:
-                    var languageReference = jsonStreamReader.Deserialize<SerializedLanguageReference>(JsonSerializerOptions);
+                    var languageReference = jsonStreamReader.DeserializeWithTypeInfo(
+                        (JsonTypeInfo<SerializedLanguageReference>)options.GetTypeInfo(typeof(SerializedLanguageReference)));
                     if (languageReference is not null)
                         languageReferences.Add(languageReference);
                     break;

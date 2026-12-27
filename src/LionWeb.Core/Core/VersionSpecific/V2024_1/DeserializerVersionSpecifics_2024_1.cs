@@ -75,7 +75,16 @@ internal class DeserializerVersionSpecifics_2024_1<T, H>(
     {
         try
         {
-            JsonObject? jsonObject = JsonSerializer.Deserialize<JsonObject>(s);
+            // JsonNode.Parse does not use reflection, so this also works where
+            // reflection-based serialization is disabled (trimmed and AOT apps).
+            // Other values than objects and null take the same path as invalid JSON,
+            // so the handler is called exactly once.
+            JsonObject? jsonObject = JsonNode.Parse(s) switch
+            {
+                null => null,
+                JsonObject o => o,
+                _ => throw new JsonException()
+            };
             if (jsonObject == null)
                 return _handler.UnknownDatatype(s, sdt, property, node) as IStructuredDataTypeInstance;
             return ConvertStructuredDataType(node, property, sdt, jsonObject);

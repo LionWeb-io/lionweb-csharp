@@ -33,7 +33,7 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 		_decimal = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-Decimal", this) { Key = "key-Decimal", Name = "Decimal" });
 		_int = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-Int", this) { Key = "key-Int", Name = "Int" });
 		_integer = new(() => new PrimitiveTypeBase<CustomPrimitiveTypeLangLanguage>("id-Integer", this) { Key = "key-Integer", Name = "Integer" });
-		_primitiveConcept = new(() => new ConceptBase<CustomPrimitiveTypeLangLanguage>("id-PrimitiveConcept", this) { Key = "key-PrimitiveConcept", Name = "PrimitiveConcept", Abstract = false, Partition = false, FeaturesLazy = new(() => [PrimitiveConcept_booleanOptional, PrimitiveConcept_booleanRequired, PrimitiveConcept_customEnumTypeOptional, PrimitiveConcept_customEnumTypeRequired, PrimitiveConcept_customEqualityTypeOptional, PrimitiveConcept_customEqualityTypeRequired, PrimitiveConcept_customNestedTypeOptional, PrimitiveConcept_customNestedTypeRequired, PrimitiveConcept_customReferenceTypeOptional, PrimitiveConcept_customReferenceTypeRequired, PrimitiveConcept_customTypeOptional, PrimitiveConcept_customTypeRequired, PrimitiveConcept_decimalOptional, PrimitiveConcept_decimalRequired, PrimitiveConcept_integerOptional, PrimitiveConcept_integerRequired, PrimitiveConcept_intOptional, PrimitiveConcept_intRequired, PrimitiveConcept_stringOptional, PrimitiveConcept_stringRequired]) });
+		_primitiveConcept = new(() => new ConceptBase<CustomPrimitiveTypeLangLanguage>("id-PrimitiveConcept", this) { Key = "key-PrimitiveConcept", Name = "PrimitiveConcept", Abstract = false, Partition = false, FeaturesLazy = new(() => [PrimitiveConcept_booleanOptional, PrimitiveConcept_booleanRequired, PrimitiveConcept_customEnumTypeOptional, PrimitiveConcept_customEnumTypeRequired, PrimitiveConcept_customEqualityTypeOptional, PrimitiveConcept_customEqualityTypeRequired, PrimitiveConcept_customNestedTypeOptional, PrimitiveConcept_customNestedTypeRequired, PrimitiveConcept_customReferenceTypeOptional, PrimitiveConcept_customReferenceTypeRequired, PrimitiveConcept_customTypeOptional, PrimitiveConcept_customTypeRequired, PrimitiveConcept_decimalOptional, PrimitiveConcept_decimalRequired, PrimitiveConcept_integerOptional, PrimitiveConcept_integerRequired, PrimitiveConcept_intOptional, PrimitiveConcept_intRequired, PrimitiveConcept_sdtOptional, PrimitiveConcept_sdtRequired, PrimitiveConcept_stringOptional, PrimitiveConcept_stringRequired]) });
 		_primitiveConcept_booleanOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-booleanOptional", PrimitiveConcept, this) { Key = "key-booleanOptional", Name = "booleanOptional", Optional = true, Type = Boolean });
 		_primitiveConcept_booleanRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-booleanRequired", PrimitiveConcept, this) { Key = "key-booleanRequired", Name = "booleanRequired", Optional = false, Type = Boolean });
 		_primitiveConcept_customEnumTypeOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-customEnumTypeOptional", PrimitiveConcept, this) { Key = "key-customEnumTypeOptional", Name = "customEnumTypeOptional", Optional = true, Type = CustomEnumType });
@@ -52,6 +52,8 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 		_primitiveConcept_integerRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-integerRequired", PrimitiveConcept, this) { Key = "key-integerRequired", Name = "integerRequired", Optional = false, Type = Integer });
 		_primitiveConcept_intOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-intOptional", PrimitiveConcept, this) { Key = "key-intOptional", Name = "intOptional", Optional = true, Type = Int });
 		_primitiveConcept_intRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-intRequired", PrimitiveConcept, this) { Key = "key-intRequired", Name = "intRequired", Optional = false, Type = Int });
+		_primitiveConcept_sdtOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-sdtOptional", PrimitiveConcept, this) { Key = "key-sdtOptional", Name = "sdtOptional", Optional = true, Type = Sdt });
+		_primitiveConcept_sdtRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-sdtRequired", PrimitiveConcept, this) { Key = "key-sdtRequired", Name = "sdtRequired", Optional = false, Type = Sdt });
 		_primitiveConcept_stringOptional = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-stringOptional", PrimitiveConcept, this) { Key = "key-stringOptional", Name = "stringOptional", Optional = true, Type = String });
 		_primitiveConcept_stringRequired = new(() => new PropertyBase<CustomPrimitiveTypeLangLanguage>("id-stringRequired", PrimitiveConcept, this) { Key = "key-stringRequired", Name = "stringRequired", Optional = false, Type = String });
 		_primitivePartition = new(() => new ConceptBase<CustomPrimitiveTypeLangLanguage>("id-PrimitivePartition", this) { Key = "key-PrimitivePartition", Name = "PrimitivePartition", Abstract = false, Partition = true, FeaturesLazy = new(() => [PrimitivePartition_contents]) });
@@ -167,6 +169,12 @@ public partial class CustomPrimitiveTypeLangLanguage : LanguageBase<ICustomPrimi
 
 	private readonly Lazy<Property> _primitiveConcept_intRequired;
 	public Property PrimitiveConcept_intRequired => _primitiveConcept_intRequired.Value;
+
+	private readonly Lazy<Property> _primitiveConcept_sdtOptional;
+	public Property PrimitiveConcept_sdtOptional => _primitiveConcept_sdtOptional.Value;
+
+	private readonly Lazy<Property> _primitiveConcept_sdtRequired;
+	public Property PrimitiveConcept_sdtRequired => _primitiveConcept_sdtRequired.Value;
 
 	private readonly Lazy<Property> _primitiveConcept_stringOptional;
 	public Property PrimitiveConcept_stringOptional => _primitiveConcept_stringOptional.Value;
@@ -761,6 +769,63 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 		return this;
 	}
 
+	private Sdt? _sdtOptional = null;
+	/// <remarks>Optional Property</remarks>
+        [LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-sdtOptional")]
+	[LionCoreFeature(Kind = LionCoreFeatureKind.Property, Optional = true, Multiple = false)]
+	public Sdt? SdtOptional { get => _sdtOptional; set => SetSdtOptional(value); }
+
+	/// <remarks>Optional Property</remarks>
+        public bool TryGetSdtOptional([NotNullWhenAttribute(true)] out Sdt? sdtOptional)
+	{
+		sdtOptional = _sdtOptional;
+		return sdtOptional != null;
+	}
+
+	private bool SetSdtOptionalRaw(Sdt? value)
+	{
+		if (value == _sdtOptional)
+			return false;
+		_sdtOptional = value;
+		return true;
+	}
+
+	/// <remarks>Optional Property</remarks>
+        public PrimitiveConcept SetSdtOptional(Sdt? value)
+	{
+		SetOptionalValueTypeProperty<Sdt>(value, CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtOptional, _sdtOptional, SetSdtOptionalRaw);
+		return this;
+	}
+
+	private Sdt? _sdtRequired = null;
+	private bool SetSdtRequiredRaw(Sdt? value)
+	{
+		if (value == _sdtRequired)
+			return false;
+		_sdtRequired = value;
+		return true;
+	}
+
+	/// <remarks>Required Property</remarks>
+    	/// <exception cref = "UnsetFeatureException">If SdtRequired has not been set</exception>
+        [LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-sdtRequired")]
+	[LionCoreFeature(Kind = LionCoreFeatureKind.Property, Optional = false, Multiple = false)]
+	public Sdt SdtRequired { get => _sdtRequired ?? throw new UnsetFeatureException(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtRequired); set => SetSdtRequired(value); }
+
+	/// <remarks>Required Property</remarks>
+        public bool TryGetSdtRequired([NotNullWhenAttribute(true)] out Sdt? sdtRequired)
+	{
+		sdtRequired = _sdtRequired;
+		return sdtRequired != null;
+	}
+
+	/// <remarks>Required Property</remarks>
+        public PrimitiveConcept SetSdtRequired(Sdt value)
+	{
+		SetRequiredValueTypeProperty<Sdt>(value, CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtRequired, _sdtRequired, SetSdtRequiredRaw);
+		return this;
+	}
+
 	private string? _stringOptional = null;
 	/// <remarks>Optional Property</remarks>
         [LionCoreMetaPointer(Language = typeof(CustomPrimitiveTypeLangLanguage), Key = "key-stringOptional")]
@@ -940,6 +1005,18 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 			return true;
 		}
 
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtOptional.EqualsIdentity(feature))
+		{
+			result = SdtOptional;
+			return true;
+		}
+
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtRequired.EqualsIdentity(feature))
+		{
+			result = SdtRequired;
+			return true;
+		}
+
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_stringOptional.EqualsIdentity(feature))
 		{
 			result = StringOptional;
@@ -1064,6 +1141,18 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_intRequired.EqualsIdentity(feature))
 		{
 			result = _intRequired;
+			return true;
+		}
+
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtOptional.EqualsIdentity(feature))
+		{
+			result = _sdtOptional;
+			return true;
+		}
+
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtRequired.EqualsIdentity(feature))
+		{
+			result = _sdtRequired;
 			return true;
 		}
 
@@ -1285,6 +1374,28 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 			throw new InvalidValueException(feature, value);
 		}
 
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtOptional.EqualsIdentity(feature))
+		{
+			if (value is null or LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.Sdt)
+			{
+				SetSdtOptional((LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.Sdt?)value);
+				return true;
+			}
+
+			throw new InvalidValueException(feature, value);
+		}
+
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtRequired.EqualsIdentity(feature))
+		{
+			if (value is LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.Sdt v)
+			{
+				SetSdtRequired(v);
+				return true;
+			}
+
+			throw new InvalidValueException(feature, value);
+		}
+
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_stringOptional.EqualsIdentity(feature))
 		{
 			if (value is null or string)
@@ -1350,6 +1461,10 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 			return SetIntOptionalRaw((int?)value);
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_intRequired.EqualsIdentity(feature) && value is null or int)
 			return SetIntRequiredRaw((int?)value);
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtOptional.EqualsIdentity(feature) && value is null or LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.Sdt)
+			return SetSdtOptionalRaw((LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.Sdt?)value);
+		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtRequired.EqualsIdentity(feature) && value is null or LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.Sdt)
+			return SetSdtRequiredRaw((LionWeb.Core.Test.Languages.Generated.V2026_1.CustomPrimitiveTypeLang.Sdt?)value);
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_stringOptional.EqualsIdentity(feature) && value is null or string)
 			return SetStringOptionalRaw((string?)value);
 		if (CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_stringRequired.EqualsIdentity(feature) && value is null or string)
@@ -1397,6 +1512,10 @@ public partial class PrimitiveConcept : ConceptInstanceBase
 			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_intOptional);
 		if (TryGetIntRequired(out _))
 			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_intRequired);
+		if (TryGetSdtOptional(out _))
+			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtOptional);
+		if (TryGetSdtRequired(out _))
+			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_sdtRequired);
 		if (TryGetStringOptional(out _))
 			result.Add(CustomPrimitiveTypeLangLanguage.Instance.PrimitiveConcept_stringOptional);
 		if (TryGetStringRequired(out _))
