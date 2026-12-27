@@ -143,20 +143,19 @@ public abstract class AbstractBaseNodeFactory(Language language) : INodeFactory
     /// <summary>
     /// Implementation of <see cref="CreateStructuredDataTypeInstance"/> that dynamically instantiates <paramref name="sdtType"/>.
     /// </summary>
-    /// <param name="sdtType">C# type to instantiate. MUST implement <see cref="IStructuredDataTypeInstance"/> with the same pattern as a <c>struct record</c>.</param>
+    /// <param name="sdtType">C# type to instantiate. MUST be a struct implementing <see cref="IStructuredDataTypeInstance"/>, like a <c>readonly record struct</c>.</param>
     /// <param name="fieldValues">Values to initialize with.</param>
     /// <returns>New instance of <paramref name="sdtType"/>, initialized with <paramref name="fieldValues"/>.</returns>
     protected IStructuredDataTypeInstance StructuredDataTypeInstanceFor(
-        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors |
-                                    DynamicallyAccessedMemberTypes.NonPublicConstructors |
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor |
                                     DynamicallyAccessedMemberTypes.PublicProperties)]
         Type sdtType,
         IFieldValues fieldValues)
     {
-        if (!sdtType.IsSubclassOf(typeof(IStructuredDataTypeInstance)) || sdtType.TypeInitializer is null)
+        if (!sdtType.IsAssignableTo(typeof(IStructuredDataTypeInstance)) || !sdtType.IsValueType)
             throw new UnsupportedStructuredDataTypeException(sdtType);
 
-        var result = sdtType.TypeInitializer.Invoke([]);
+        var result = Activator.CreateInstance(sdtType)!;
 
         foreach ((Field field, var value) in fieldValues)
         {

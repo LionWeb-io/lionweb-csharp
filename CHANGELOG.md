@@ -21,6 +21,7 @@ and this project adheres _loosely_ to [Semantic Versioning](https://semver.org/s
 * Better handling of dynamically created enums and builtins in `MigrationBase`.
 * Enums of generated languages work in NativeAOT applications.
 * NativeAOT applications get a build warning on `ModelMigrator`: enumeration values of dynamic languages do not work there.
+* Custom node factories can create structured data type instances with `StructuredDataTypeInstanceFor()`.
 ### Changed
 * Renamed delta command `MoveChildFromOtherContainment` -> `MoveChildFromContainmentInOtherParent`.
 * Renamed delta event `ChildMovedFromOtherContainment` -> `ChildMovedFromContainmentInOtherParent`
